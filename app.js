@@ -101,7 +101,7 @@ $('prev').innerHTML = LEFT; $('next').innerHTML = RIGHT; $('prev').onclick = () 
 $('scene').innerHTML = SCENE; $('back').innerHTML = LAND;
 $('petals').innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="left:${i * 9 + 6}%;animation-duration:${9 + i % 5 * 2}s;animation-delay:${-i * 1.7}s"></i>`).join('');
 $('train').onscroll = () => $('train').style.setProperty('--rot', -$('train').scrollLeft * 1.6 + 'deg'); // 滑動時輪子會轉
-setTimeout(() => [...ALL.map(w => w[0]), 'strawberry', 'star', 'fox'].forEach(w => { if (!NUM.includes(w)) new Image().src = `img/${w}.webp`; }), 1200); // 先載好圖片
+setTimeout(() => [...ALL.map(w => w[0]), 'strawberry', 'star'].forEach(w => { if (!NUM.includes(w)) new Image().src = `img/${w}.webp`; }), 1200); // 先載好圖片
 
 /* ---------- 一趟旅程：學單字 → 聽音找圖 → 第一個字母 ---------- */
 let run = 0; // 離開課程時 +1，讓還在等待的步驟停下來
@@ -135,12 +135,12 @@ async function mission() {
   S.missions[day()] = 1; save();
   await stickers(r); if (!alive(r)) return;
   progress(1); chime(WIN);
-  $('stage').innerHTML = `<div class="word cheer">Great job!<small>小狐狸幫你蓋章了</small></div>${calendar(true)}<div class="row"><button class="go" id="book">看貼紙簿</button><button class="go alt" id="done">回到火車</button></div>`;
+  $('stage').innerHTML = `<div class="word cheer">Great job!<small>小兔子幫你蓋章了</small></div>${calendar(true)}<div class="row"><button class="go" id="book">看貼紙簿</button><button class="go alt" id="done">回到火車</button></div>`;
   $('book').onclick = () => album(0); $('done').onclick = home; confetti(); say('Great job! See you tomorrow!');
 }
 function calendar(pop) {
   const d = new Date(), y = d.getFullYear(), m = d.getMonth(), n = new Date(y, m + 1, 0).getDate(), id = i => `${day().slice(0, 8)}${String(i).padStart(2, '0')}`;
-  return `<div class="cal" aria-label="${m + 1} 月的印章">${[...'日一二三四五六'].map(x => `<b>${x}</b>`).join('')}${'<i></i>'.repeat(new Date(y, m, 1).getDay())}${Array.from({ length: n }, (_, k) => `<span class="${pop && id(k + 1) === day() ? 'now' : ''}">${S.missions[id(k + 1)] ? img('fox') : k + 1}</span>`).join('')}</div>`;
+  return `<div class="cal" aria-label="${m + 1} 月的印章">${[...'日一二三四五六'].map(x => `<b>${x}</b>`).join('')}${'<i></i>'.repeat(new Date(y, m, 1).getDay())}${Array.from({ length: n }, (_, k) => `<span class="${pop && id(k + 1) === day() ? 'now' : ''}">${S.missions[id(k + 1)] ? img('rabbit') : k + 1}</span>`).join('')}</div>`;
 }
 /* 主題車廂：自由練習 */
 async function trip(theme) {
@@ -216,7 +216,7 @@ const mates = w => shuffle([w, ...shuffle(HOME[w].words.map(x => x[0]).filter(x 
 const choices = o => `<div class="opts">${o.map((x, k) => `<button class="opt" aria-label="圖片 ${k + 1}">${pic(x)}</button>`).join('')}</div>`;
 function find(w) {
   const opts = mates(w), q = `Find: ${w}.`;
-  $('stage').innerHTML = `<div class="duo"><div class="guide"><button class="say" id="q">${EAR}Listen!　是哪一個？</button>${img('fox')}</div>${choices(opts)}</div>`;
+  $('stage').innerHTML = `<div class="duo"><div class="guide"><button class="say" id="q">${EAR}Listen!　是哪一個？</button>${img('rabbit')}</div>${choices(opts)}</div>`;
   $('q').onclick = () => say(q); say(q);
   return ask(w, opts, w, `Yes! ${w}!`, o => `That is ${o}. Find: ${w}.`);
 }
@@ -266,8 +266,8 @@ function trace(c) {
   $('stage').innerHTML = `<svg id="pad" viewBox="0 0 120 145" role="img" aria-label="描寫字母 ${c}">
     <path class="ln" d="M6 10H114M6 100H114" stroke="#bcd3e6" stroke-width=".8"/><path class="ln" d="M6 50H114" stroke="#bcd3e6" stroke-width=".8" stroke-dasharray="3 3"/>
     ${T.map(d => `<path class="ln" d="${d}" stroke="#ead9b8" stroke-width="17"/>`).join('')}${T.map(d => `<path class="ln" d="${d}" stroke="#a9794f" stroke-width="12" stroke-dasharray="2 6" style="stroke-linecap:butt"/>`).join('')}
-    <g id="ink"></g><path class="ln" id="arrow" stroke="#e5383b" stroke-width="2.4"/><g id="eng"><circle r="10" fill="#e5383b" stroke="#fff" stroke-width="2"/><image href="img/fox.webp" x="-8" y="-8.5" width="16" height="16"/></g></svg>
-    <div class="row"><button class="round" id="pl" aria-label="上一個字母">${LEFT}</button><button class="round" id="re" aria-label="重寫">${AGAIN}</button><button class="round" id="hear" aria-label="聽字母">${EAR}</button><button class="round" id="nl" aria-label="下一個字母">${RIGHT}</button></div><div class="say" id="msg">拖著小狐狸，沿著軌道走</div>`;
+    <g id="ink"></g><path class="ln" id="arrow" stroke="#e5383b" stroke-width="2.4"/><g id="eng"><circle r="10" fill="#e5383b" stroke="#fff" stroke-width="2"/><image href="img/rabbit.webp" x="-8" y="-8.5" width="16" height="16"/></g></svg>
+    <div class="row"><button class="round" id="pl" aria-label="上一個字母">${LEFT}</button><button class="round" id="re" aria-label="重寫">${AGAIN}</button><button class="round" id="hear" aria-label="聽字母">${EAR}</button><button class="round" id="nl" aria-label="下一個字母">${RIGHT}</button></div><div class="say" id="msg">拖著小兔子，沿著軌道走</div>`;
   $('pl').onclick = () => trace(AZ[(i + 51) % 52]); $('nl').onclick = () => trace(AZ[(i + 1) % 52]); $('re').onclick = () => trace(c); $('hear').onclick = () => say(line);
   say(line);
   let k = 0, at = 0, len = 0, path, drag = false;

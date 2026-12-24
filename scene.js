@@ -19,7 +19,7 @@ const LOCO = `<svg viewBox="0 0 400 309" aria-hidden="true"><defs>
 <rect x="250" y="70" width="132" height="170" rx="14" fill="url(#lc)"/><rect x="250" y="196" width="132" height="10" fill="url(#lg)"/>
 <path d="M234 80q4-40 44-40h76q40 0 44 40z" fill="url(#ld)"/><rect x="232" y="72" width="168" height="13" rx="6.5" fill="url(#lg)"/>
 <rect x="266" y="94" width="100" height="92" rx="22" fill="url(#lg)"/><rect x="273" y="101" width="86" height="78" rx="16" fill="url(#lw)"/>
-<svg x="273" y="101" width="86" height="78"><image class="driver" href="img/fox.webp" x="3" y="6" width="80" height="80"/></svg>
+<svg x="273" y="101" width="86" height="78"><image class="driver" href="img/rabbit.webp" x="3" y="6" width="80" height="80"/></svg>
 <path d="M8 292l34-66h38v66z" fill="url(#lg)"/><path d="M30 290l20-60M48 290l10-60M66 290v-60" stroke="#b8700b" stroke-width="5"/>
 ${wheelAt(112, 278, 32)}${wheelAt(186, 278, 32)}${wheelAt(306, 262, 48)}<rect x="104" y="272" width="210" height="11" rx="5.5" fill="#cfd6ee"/><circle cx="112" cy="277" r="8" fill="#8d97c0"/><circle cx="186" cy="277" r="8" fill="#8d97c0"/><circle cx="306" cy="277" r="8" fill="#8d97c0"/></svg>`;
 
