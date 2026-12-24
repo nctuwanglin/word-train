@@ -81,12 +81,12 @@ const YES = [523, 659, 784], NO = [260], WIN = [523, 659, 784, 1047, 784, 1047];
 
 /* ---------- 首頁 ---------- */
 const stars = n => `<span class="stars" aria-label="${n} 顆星">${img('star').repeat(Math.min(n, 5))}${n > 5 ? `×${n}` : ''}</span>`;
-/* 3D 小鎮：只有 3d.html 會載入；W3 是 null 時全部走原本的 2D 版 */
+/* 3D 小鎮：W3 是 null 時全部走原本的 2D 版 */
 let W3 = null, leave = 0;
 const body = document.body.classList, want3 = document.documentElement.hasAttribute('data-world'), in3 = () => !!W3 && !P.flat;
 async function load3() {
   if (!want3 || W3 || P.flat) return; body.add('loading3'); const cover = setTimeout(() => body.remove('loading3'), 12000);
-  try { await import('./world.js?v=4'); W3 = window.world; W3.onpick = depart; W3.onfail = () => { P.flat = 1; body.remove('is3d', 'ride', 'driving'); run && !$('lesson').hidden || home(); }; }
+  try { await import('./world.js?v=5'); W3 = window.world; W3.onpick = depart; W3.onfail = () => { P.flat = 1; body.remove('is3d', 'ride', 'driving'); run && !$('lesson').hidden || home(); }; }
   catch (e) { console.warn('3D 無法使用，改用 2D 版', e); }
   clearTimeout(cover); if (!$('home').hidden) home(); body.remove('loading3');
 }

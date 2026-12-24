@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8">
+<html lang="zh-Hant" data-world><head><meta charset="utf-8">
 <title>英文單字小火車</title>
-<meta name="claude:search" content="English word train for young beginners with Chinese-speaking parents. A child taps a train car to learn picture words by ear, plays listen, read and spelling games that return on a spaced schedule, earns stickers for an album, and traces A to Z. A glossy red train with a rabbit driver rolls past a snowy mountain, cherry trees and little houses; a parent page shows progress. A phonics, vocabulary flashcard and handwriting game.">
+<meta name="claude:search" content="English word train for young beginners with Chinese-speaking parents. A child taps a train car to learn picture words by ear, plays listen, read and spelling games that return on a spaced schedule, earns stickers for an album, and traces A to Z. A toy 3D island town that turns with a finger, where a rabbit drives a red steam train between eleven stations around a snowy mountain; a parent page shows progress. A phonics, vocabulary flashcard and handwriting game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="給 5–7 歲孩子的英文單字小遊戲：聽音找圖、拼字、寫字母、收集貼紙。">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="單字小火車"><meta name="theme-color" content="#3fb0f0">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@600;700&family=Huninn&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head><body>
+
+<div id="world" aria-hidden="true"></div>
 
 <div id="home" class="view">
 <svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
@@ -16,7 +18,8 @@
 <div class="top"><h1 class="logo">英文單字小火車</h1><button class="pill" id="toParent">爸媽專區</button></div>
 <div class="track" aria-hidden="true"></div>
 <nav id="train" aria-label="選一節車廂"></nav>
-<div class="arrows"><button class="round" id="prev" aria-label="往前"></button><button class="round" id="next" aria-label="往後"></button></div>
+<nav id="signs" aria-label="選一個車站"></nav>
+<div class="arrows"><button class="round" id="prev" aria-label="往前"></button><button id="go3" aria-label="Go! 今天的單字任務">GO!</button><button class="round" id="next" aria-label="往後"></button></div>
 </div>
 
 <div id="lesson" class="view lesson" hidden><div id="back"></div><div class="top"><button class="round" id="quit" aria-label="回到火車"></button><div class="rail" id="rail"><span id="mini"></span><img class="goal" src="img/star.webp" alt=""></div></div><div class="stage" id="stage" aria-live="polite"></div></div>
@@ -28,9 +31,11 @@
 <h2>設定</h2>
 <div class="set"><span>每天幾個新字</span><div class="chips" id="setN"></div></div>
 <div class="set"><span>說話速度</span><div class="chips" id="setR"></div></div>
+<div class="set"><span>畫面</span><div class="chips" id="setV"></div></div>
 <h2>陪玩小技巧</h2>
 <ul><li>一天按一次火車頭 GO! 就好，約 5 分鐘：先複習，再學新字。孩子還想玩時停下來，明天會更想玩。</li><li>聽到單字後，一起大聲說一次。這個版本不會判斷發音，需要你當聽眾。</li><li>在生活裡找單字：吃蘋果時問 “What is this?”，搭車時找 bus 和 car。</li><li>答錯不扣分，答錯的單字隔天會自動再出現。</li></ul>
 </main></div>
 
-<script src="words.js?v=4"></script><script src="scene.js?v=4"></script><script src="app.js?v=4"></script>
+<div id="load3" aria-hidden="true"><img src="img/train.webp" alt=""><b>小鎮準備中…</b></div>
+<script src="words.js?v=5"></script><script src="scene.js?v=5"></script><script src="app.js?v=5"></script>
 </body></html>

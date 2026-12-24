@@ -135,7 +135,7 @@ h2{font-size:24px;line-height:1.2;margin:36px 0 12px}
 .set{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}.set>span{width:7em}
 li{margin:6px 0;max-width:42em}ul{padding-left:1.3em}
 
-/* 3D 小鎮（3d.html） */
+/* 3D 小鎮 */
 #world{position:absolute;inset:0;touch-action:none;visibility:hidden}#world canvas{display:block}
 .is3d #world{visibility:visible}
 .is3d #scene,.is3d #petals,.is3d .track,.is3d #train{display:none}
