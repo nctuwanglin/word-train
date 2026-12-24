@@ -27,3 +27,9 @@
 ## 圖片授權
 
 單字圖片來自 [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji)，MIT 授權，全文見 `THIRD_PARTY_LICENSES.txt`。
+
+## 3D 試玩版
+
+https://nctuwanglin.github.io/word-train/3d.html
+
+用手指轉動小島，點車站或 GO! 讓兔子開火車出發。學習進度和 2D 版共用。裝置不支援或太慢時會自動改用 2D 版，也可以在爸媽專區切換。3D 畫面由 `world.js` 以 [three.js](https://threejs.org) 繪製。

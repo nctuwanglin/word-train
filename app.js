@@ -17,7 +17,7 @@ const ALL = THEMES.flatMap(t => t.words), INFO = Object.fromEntries(ALL.map(w =>
    次數、貼紙、印章只增不減，不同裝置取最大值；熟練度 lv、複習日 due 以時間 t 較新的為準。 */
 const day = (plus = 0) => { const d = new Date(); d.setDate(d.getDate() + plus); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
 const KEY = 'word-train-v1', KINDS = ['letters', 'trips', 'days', 'stickers', 'missions'];
-let S = { words: {}, letters: {}, trips: {}, days: {}, stickers: {}, missions: {} }, P = { fresh: 3, rate: .85 };
+let S = { words: {}, letters: {}, trips: {}, days: {}, stickers: {}, missions: {} }, P = { fresh: 3, rate: .85, flat: 0 };
 const merge = o => {
   for (const k of KINDS) for (const [i, v] of Object.entries(o?.[k] || {})) S[k][i] = Math.max(S[k][i] || 0, +v || 0);
   for (const [i, v] of Object.entries(o?.words || {})) {
@@ -81,8 +81,37 @@ const YES = [523, 659, 784], NO = [260], WIN = [523, 659, 784, 1047, 784, 1047];
 
 /* ---------- 首頁 ---------- */
 const stars = n => `<span class="stars" aria-label="${n} 顆星">${img('star').repeat(Math.min(n, 5))}${n > 5 ? `×${n}` : ''}</span>`;
+/* 3D 小鎮：只有 3d.html 會載入；W3 是 null 時全部走原本的 2D 版 */
+let W3 = null, leave = 0;
+const body = document.body.classList, want3 = document.documentElement.hasAttribute('data-world'), in3 = () => !!W3 && !P.flat;
+async function load3() {
+  if (!want3 || W3 || P.flat) return; body.add('loading3'); const cover = setTimeout(() => body.remove('loading3'), 12000);
+  try { await import('./world.js?v=4'); W3 = window.world; W3.onpick = depart; W3.onfail = () => { P.flat = 1; body.remove('is3d', 'ride', 'driving'); run && !$('lesson').hidden || home(); }; }
+  catch (e) { console.warn('3D 無法使用，改用 2D 版', e); }
+  clearTimeout(cover); if (!$('home').hidden) home(); body.remove('loading3');
+}
+async function depart(id) { // 火車先開到車站，再開始上課
+  if (!in3()) return start(id);
+  if (body.contains('driving')) return;
+  const me = ++leave, pl = id === 'go!' ? plan() : null, at = pl ? HOME[(pl.learnW[0] || pl.quiz[0])].id : id, t = THEMES.find(t => t.id === at);
+  body.add('driving'); say(id === 'go!' ? "Let's go!" : `${t?.en || (at === 'abc' ? 'Letters' : 'My stickers')}!`); await W3.goto(at);
+  body.remove('driving'); if (me === leave && !$('home').hidden) start(id, pl);
+}
+function start(id, pl) {
+  if (id === 'abc') return letterMenu();
+  if (id === 'album') return album(0);
+  id === 'go!' ? mission(pl || undefined) : trip(THEMES.find(t => t.id === id));
+}
+function home3() {
+  const sign = (id, en, zh, n, c) => `<button data-t="${id}" style="--c:${c}"><strong>${en}</strong><span>${zh}${n}</span></button>`, got = Object.keys(S.letters).length;
+  $('signs').innerHTML = sign('album', 'My stickers', '貼紙簿', ` ${Object.keys(S.stickers).length} / ${ALL.length}`, '#ff9ecb') + sign('abc', 'Letters', '寫字母', got ? ` ${got} / 52` : '', '#ffe36b') +
+    THEMES.map(t => sign(t.id, t.en, t.zh, S.trips[t.id] ? `<i>${img('star')}${S.trips[t.id]}</i>` : '', t.color)).join('');
+  W3.home();
+}
 function home() {
+  leave++; body.remove('ride', 'driving'); body.toggle('is3d', in3()); if (W3 && P.flat) W3.off();
   hush(); $('lesson').hidden = $('parent').hidden = true; $('home').hidden = false;
+  if (in3()) return home3();
   const abc = Object.keys(S.letters).length, x = $('train').scrollLeft;
   $('train').innerHTML = `<button class="car loco" data-t="go!" aria-label="Go! 今天的單字任務">${LOCO}</button>` +
     `<button class="car" data-t="album" style="--c:#ff9ecb"><span class="load">${['rainbow', 'star', 'rocket'].map(pic).join('')}</span><span class="box"><span class="name"><strong>My stickers</strong>貼紙簿<span class="stars">${Object.keys(S.stickers).length} / ${ALL.length}</span></span></span><span class="wheels">${WHEEL}${WHEEL}</span></button>` +
@@ -91,12 +120,10 @@ function home() {
   $('train').scrollLeft = x;
 }
 $('train').onclick = e => {
-  const id = e.target.closest('[data-t]')?.dataset.t; if (!id) return;
-  if (id === 'abc') return letterMenu();
-  if (id === 'album') return album(0);
-  id === 'go!' ? mission() : trip(THEMES.find(t => t.id === id));
+  const id = e.target.closest('[data-t]')?.dataset.t; if (id) start(id);
 };
-const slide = d => $('train').scrollBy({ left: d * innerWidth * .7, behavior: 'smooth' });
+if (want3) { $('signs').onclick = e => { const id = e.target.closest('[data-t]')?.dataset.t; if (id) depart(id); }; $('go3').onclick = () => depart('go!'); }
+const slide = d => in3() ? W3.turn(d) : $('train').scrollBy({ left: d * innerWidth * .7, behavior: 'smooth' });
 $('prev').innerHTML = LEFT; $('next').innerHTML = RIGHT; $('prev').onclick = () => slide(-1); $('next').onclick = () => slide(1);
 $('scene').innerHTML = SCENE; $('back').innerHTML = LAND;
 $('petals').innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="left:${i * 9 + 6}%;animation-duration:${9 + i % 5 * 2}s;animation-delay:${-i * 1.7}s"></i>`).join('');
@@ -106,8 +133,8 @@ setTimeout(() => [...ALL.map(w => w[0]), 'strawberry', 'star'].forEach(w => { if
 /* ---------- 一趟旅程：學單字 → 聽音找圖 → 第一個字母 ---------- */
 let run = 0; // 離開課程時 +1，讓還在等待的步驟停下來
 const alive = r => r === run;
-function open(color) { run++; hush(); $('home').hidden = $('parent').hidden = true; $('lesson').hidden = false; $('lesson').style.setProperty('--c', color); $('rail').style.visibility = 'visible'; return run; }
-const progress = p => $('mini').style.left = p * 100 + '%';
+function open(color, ride = false) { run++; hush(); body.toggle('ride', ride && in3()); W3?.[ride && in3() ? 'ride' : 'off'](); $('home').hidden = $('parent').hidden = true; $('lesson').hidden = false; $('lesson').style.setProperty('--c', color); $('rail').style.visibility = 'visible'; return run; }
+const progress = p => { $('mini').style.left = p * 100 + '%'; if (body.contains('ride')) W3.drive(p); };
 $('mini').innerHTML = pic('train'); $('quit').innerHTML = CLOSE; $('quit').onclick = () => { run++; home(); };
 const count = () => { S.days[day()] = (S.days[day()] || 0) + 1; };
 
@@ -124,13 +151,17 @@ async function play(r, learnW, quiz) {
 const question = (w, r) => lv(w) >= 3 ? spell(w, r) : lv(w) === 2 ? read(w, r) : find(w, r);
 
 /* 每日任務：先複習到期的字，再學新字 */
-async function mission() {
-  const r = open('#4fc3a1'), all = ALL.map(w => w[0]), done = !!S.missions[day()];
+function plan() {
+  const all = ALL.map(w => w[0]), done = !!S.missions[day()];
   const due = all.filter(isDue).sort((a, b) => S.words[a].due < S.words[b].due ? -1 : 1), fresh = all.filter(isNew);
   let quiz = due.slice(0, 6), learnW = [];
   if (!done && due.length <= 6 && fresh.length) { const t = HOME[fresh[0]]; learnW = fresh.filter(w => HOME[w] === t).slice(0, P.fresh); quiz.push(...learnW); }
   if (!quiz.length) quiz = shuffle(all.filter(w => !isNew(w))).slice(0, 6);
   if (!quiz.length) quiz = learnW = fresh.slice(0, 3);
+  return { learnW, quiz };
+}
+async function mission({ learnW, quiz } = plan()) {
+  const r = open(body.contains('is3d') ? HOME[learnW[0] || quiz[0]].color : '#4fc3a1', true);
   if (!await play(r, learnW, quiz)) return;
   S.missions[day()] = 1; save();
   await stickers(r); if (!alive(r)) return;
@@ -144,7 +175,7 @@ function calendar(pop) {
 }
 /* 主題車廂：自由練習 */
 async function trip(theme) {
-  const r = open(theme.color), pool = theme.words.map(w => w[0]);
+  const r = open(theme.color, true), pool = theme.words.map(w => w[0]);
   const words = pool.map(w => [Math.random() + (isDue(w) ? 0 : isNew(w) ? 1 : known(w) ? 3 : 2), w]).sort((a, b) => a[0] - b[0]).slice(0, 5).map(x => x[1]);
   if (!await play(r, words.filter(w => lv(w) < 2), words)) return;
   S.trips[theme.id] = (S.trips[theme.id] || 0) + 1; save();
@@ -296,7 +327,7 @@ function trace(c) {
 
 /* ---------- 爸媽專區 ---------- */
 function parent() {
-  hush(); $('home').hidden = true; $('parent').hidden = false; stats();
+  hush(); leave++; W3?.off(); $('home').hidden = true; $('parent').hidden = false; stats();
 }
 function stats() {
   const ws = ALL.map(w => w[0]), k = ws.filter(known).length;
@@ -306,12 +337,13 @@ function stats() {
   $('bars').innerHTML = THEMES.map(t => { const n = t.words.filter(w => known(w[0])).length; return `<div class="bar" style="--k:${t.color}"><span>${t.zh}</span><div><i style="width:${n / t.words.length * 100}%"></i></div><span>${n} / ${t.words.length}</span></div>`; }).join('') + '<p>同一個字在三個不同的複習日都答對，就算學會並得到貼紙，最快第 4 天。之後隔 4、7、14 天再複習；答錯會退一級，隔天再練，貼紙不會收回。</p>';
   const chips = (id, key, list) => $(id).innerHTML = list.map(([v, l]) => `<button data-k="${key}" data-v="${v}" aria-pressed="${P[key] === v}">${l}</button>`).join('');
   chips('setN', 'fresh', [[2, '2 個'], [3, '3 個'], [5, '5 個']]); chips('setR', 'rate', [[.7, '慢'], [.85, '適中'], [1, '一般']]);
+  if (want3) chips('setV', 'flat', [[0, '3D 小鎮'], [1, '2D 風景']]);
 }
 $('parent').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.w) say(b.dataset.w);
   if (b.dataset.k) { P[b.dataset.k] = +b.dataset.v; try { localStorage.setItem(KEY + '-set', JSON.stringify(P)); } catch {} stats(); } };
-$('toParent').onclick = parent; $('closeP').innerHTML = CLOSE; $('closeP').onclick = home;
-home();
+$('toParent').onclick = parent; $('closeP').innerHTML = CLOSE; $('closeP').onclick = () => { home(); load3(); };
+home(); load3();
 
 /* ---------- 帳號功能：有就用，沒有也能玩 ---------- */
 if (window.claude?.use) {
