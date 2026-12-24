@@ -1,0 +1,58 @@
+// 每節車廂一個主題。要加單字：[英文, 中文, 例句]，圖片放在 icons.js 的 PIC（key = 英文）。
+// 已經有學習紀錄的英文單字請不要改名，紀錄是用英文當 key。
+const THEMES = [
+  { id: 'animals', en: 'Animals', zh: '動物', color: '#ff9f43', words: [
+    ['cat', '貓', 'I see a cat.'], ['dog', '狗', 'I see a dog.'], ['bird', '鳥', 'The bird can fly.'], ['fish', '魚', 'The fish can swim.'],
+    ['rabbit', '兔子', 'The rabbit can hop.'], ['bear', '熊', 'The bear is big.'], ['lion', '獅子', 'The lion is big.'], ['duck', '鴨子', 'I see a duck.']] },
+  { id: 'food', en: 'Food', zh: '食物', color: '#ff7b7b', words: [
+    ['apple', '蘋果', 'I like apples.'], ['banana', '香蕉', 'I like bananas.'], ['egg', '蛋', 'I eat an egg.'], ['milk', '牛奶', 'I drink milk.'],
+    ['bread', '麵包', 'I eat bread.'], ['cake', '蛋糕', 'I like cake.'], ['rice', '米飯', 'I eat rice.'], ['grapes', '葡萄', 'I like grapes.']] },
+  { id: 'colors', en: 'Colors', zh: '顏色', color: '#b79cf5', words: [
+    ['red', '紅色', 'The apple is red.'], ['blue', '藍色', 'The sky is blue.'], ['yellow', '黃色', 'The sun is yellow.'], ['green', '綠色', 'The tree is green.'],
+    ['orange', '橘色', 'The fox is orange.'], ['pink', '粉紅色', 'I like pink.'], ['black', '黑色', 'The cat is black.'], ['white', '白色', 'The snow is white.']] },
+  { id: 'numbers', en: 'Numbers', zh: '數字', color: '#4fc3a1', words: [
+    ['one', '一', 'I have one nose.'], ['two', '二', 'I have two eyes.'], ['three', '三', 'I see three birds.'], ['four', '四', 'A dog has four legs.'],
+    ['five', '五', 'I am five.'], ['six', '六', 'I see six ducks.'], ['seven', '七', 'I see seven stars.'], ['eight', '八', 'I have eight pens.']] },
+  { id: 'family', en: 'Family', zh: '家人', color: '#f78fb3', words: [
+    ['mom', '媽媽', 'I love my mom.'], ['dad', '爸爸', 'I love my dad.'], ['sister', '姊妹', 'She is my sister.'], ['brother', '兄弟', 'He is my brother.'],
+    ['baby', '寶寶', 'The baby is small.'], ['grandma', '奶奶、外婆', 'I love my grandma.'], ['grandpa', '爺爺、外公', 'I love my grandpa.']] },
+  { id: 'body', en: 'My body', zh: '身體', color: '#ffb8a0', words: [
+    ['eye', '眼睛', 'Close one eye.'], ['ear', '耳朵', 'Touch your ear.'], ['nose', '鼻子', 'Touch your nose.'], ['mouth', '嘴巴', 'Open your mouth.'],
+    ['hand', '手', 'Wave your hand.'], ['foot', '腳', 'Stand on one foot.'], ['leg', '腿', 'Touch your leg.'], ['tooth', '牙齒', 'I lost a tooth.']] },
+  { id: 'school', en: 'School', zh: '上學', color: '#5fb4f7', words: [
+    ['book', '書', 'Open your book.'], ['pencil', '鉛筆', 'This is my pencil.'], ['bag', '書包', 'This is my bag.'], ['pen', '筆', 'I have a pen.'],
+    ['ruler', '尺', 'I have a ruler.'], ['scissors', '剪刀', 'I use scissors.'], ['crayon', '蠟筆', 'I have a red crayon.'], ['school', '學校', 'I go to school.']] },
+  { id: 'go', en: 'Things that go', zh: '交通工具', color: '#ffd23f', words: [
+    ['car', '汽車', 'I ride in a car.'], ['bus', '公車', 'The bus is big.'], ['train', '火車', 'I ride the train.'], ['bike', '腳踏車', 'I ride my bike.'],
+    ['plane', '飛機', 'The plane can fly.'], ['boat', '船', 'The boat is on the water.'], ['truck', '卡車', 'The truck is big.'], ['rocket', '火箭', 'The rocket goes up.']] },
+  { id: 'sky', en: 'Sky', zh: '天空', color: '#8fd3ff', words: [
+    ['sun', '太陽', 'The sun is hot.'], ['moon', '月亮', 'I see the moon.'], ['star', '星星', 'I see a star.'], ['cloud', '雲', 'I see a cloud.'],
+    ['rain', '雨', 'I hear the rain.'], ['snow', '雪', 'The snow is cold.'], ['wind', '風', 'I feel the wind.'], ['rainbow', '彩虹', 'I see a rainbow.']] }
+];
+
+// 字母筆順，畫在 120 x 145 的格子裡（大寫 10–100，小寫 x 高 50–100）。陣列順序 = 筆畫順序。
+const C = 'M84 58A26 25 0 1 0 84 92', B = 'M36 62A26 25 0 1 1 36 88';
+const STROKES = {
+  A: ['M60 10L22 100', 'M60 10L98 100', 'M36 68H84'],
+  B: ['M30 10V100', 'M30 10H55A22 22 0 0 1 55 54H30', 'M30 54H60A23 23 0 0 1 60 100H30'],
+  C: ['M92 28A38 45 0 1 0 92 82'], D: ['M30 10V100', 'M30 10H48A45 45 0 0 1 48 100H30'],
+  E: ['M32 10V100', 'M32 10H88', 'M32 54H78', 'M32 100H88'], F: ['M34 10V100', 'M34 10H88', 'M34 54H78'],
+  G: ['M92 28A38 45 0 1 0 98 60H68'], H: ['M28 10V100', 'M92 10V100', 'M28 54H92'],
+  I: ['M60 10V100', 'M38 10H82', 'M38 100H82'], J: ['M80 10V74A25 26 0 0 1 30 74'],
+  K: ['M30 10V100', 'M88 10L30 60', 'M46 46L90 100'], L: ['M34 10V100H88'],
+  M: ['M22 10V100', 'M22 10L60 70L98 10V100'], N: ['M28 10V100', 'M28 10L92 100V10'],
+  O: ['M60 10A38 45 0 0 0 60 100A38 45 0 0 0 60 10'], P: ['M30 10V100', 'M30 10H58A25 25 0 0 1 58 60H30'],
+  Q: ['M60 10A38 45 0 0 0 60 100A38 45 0 0 0 60 10', 'M70 76L98 108'],
+  R: ['M30 10V100', 'M30 10H58A25 25 0 0 1 58 60H30', 'M52 60L90 100'],
+  S: ['M88 24C74 4 34 6 34 32C34 58 90 48 90 76C90 106 44 108 28 86'], T: ['M60 10V100', 'M22 10H98'],
+  U: ['M28 10V66A32 34 0 0 0 92 66V10'], V: ['M24 10L60 100L96 10'], W: ['M14 10L38 100L60 30L82 100L106 10'],
+  X: ['M28 10L92 100', 'M92 10L28 100'], Y: ['M26 10L60 54', 'M94 10L60 54V100'], Z: ['M28 10H92L28 100H92'],
+  a: [C, 'M86 50V100'], b: ['M36 10V100', B], c: ['M82 58A26 25 0 1 0 82 92'], d: [C, 'M86 10V100'],
+  e: ['M34 75H86A26 25 0 1 0 80 92'], f: ['M84 20C74 6 54 8 54 30V100', 'M34 50H78'], g: [C, 'M86 50V112C86 136 48 136 38 122'],
+  h: ['M36 10V100', 'M36 70C44 46 84 42 84 72V100'], i: ['M60 50V100', 'M60 25V32'], j: ['M66 50V114C66 134 46 134 38 124', 'M66 25V32'],
+  k: ['M38 10V100', 'M80 50L38 80', 'M52 70L82 100'], l: ['M60 10V100'], m: ['M22 50V100', 'M22 66C28 46 60 44 60 68V100', 'M60 66C66 46 98 44 98 68V100'],
+  n: ['M36 50V100', 'M36 70C44 46 84 42 84 72V100'], o: ['M60 50A26 25 0 0 0 60 100A26 25 0 0 0 60 50'], p: ['M36 50V135', B],
+  q: [C, 'M86 50V135'], r: ['M42 50V100', 'M42 72C46 54 62 46 80 54'], s: ['M80 58C70 46 42 46 42 62C42 78 80 72 80 88C80 104 48 104 38 92'],
+  t: ['M58 22V84C58 100 72 102 82 96', 'M36 50H82'], u: ['M36 50V78C36 106 76 104 84 80', 'M84 50V100'], v: ['M34 50L60 100L86 50'],
+  w: ['M20 50L40 100L60 56L80 100L100 50'], x: ['M36 50L84 100', 'M84 50L36 100'], y: ['M34 50L60 98', 'M86 50L46 135'], z: ['M36 50H84L36 100H84']
+};
