@@ -1,4 +1,4 @@
-icons.js contains artwork from Fluent Emoji (https://github.com/microsoft/fluentui-emoji)
+img/ contains 3D artwork (converted to WebP) from Fluent Emoji (https://github.com/microsoft/fluentui-emoji)
 
 MIT License
 

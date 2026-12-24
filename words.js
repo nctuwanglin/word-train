@@ -1,13 +1,13 @@
-// 每節車廂一個主題。要加單字：[英文, 中文, 例句]，圖片放在 icons.js 的 PIC（key = 英文）。
+// 每節車廂一個主題。要加單字：[英文, 中文, 例句]，圖片放在 img/英文.webp。
 // 已經有學習紀錄的英文單字請不要改名，紀錄是用英文當 key。
 const THEMES = [
-  { id: 'animals', en: 'Animals', zh: '動物', color: '#ff9f43', words: [
+  { id: 'animals', en: 'Animals', zh: '動物', color: '#ffa94d', words: [
     ['cat', '貓', 'I see a cat.'], ['dog', '狗', 'I see a dog.'], ['bird', '鳥', 'The bird can fly.'], ['fish', '魚', 'The fish can swim.'],
     ['rabbit', '兔子', 'The rabbit can hop.'], ['bear', '熊', 'The bear is big.'], ['lion', '獅子', 'The lion is big.'], ['duck', '鴨子', 'I see a duck.']] },
   { id: 'food', en: 'Food', zh: '食物', color: '#ff7b7b', words: [
     ['apple', '蘋果', 'I like apples.'], ['banana', '香蕉', 'I like bananas.'], ['egg', '蛋', 'I eat an egg.'], ['milk', '牛奶', 'I drink milk.'],
     ['bread', '麵包', 'I eat bread.'], ['cake', '蛋糕', 'I like cake.'], ['rice', '米飯', 'I eat rice.'], ['grapes', '葡萄', 'I like grapes.']] },
-  { id: 'colors', en: 'Colors', zh: '顏色', color: '#b79cf5', words: [
+  { id: 'colors', en: 'Colors', zh: '顏色', color: '#b99cf8', words: [
     ['red', '紅色', 'The apple is red.'], ['blue', '藍色', 'The sky is blue.'], ['yellow', '黃色', 'The sun is yellow.'], ['green', '綠色', 'The tree is green.'],
     ['orange', '橘色', 'The fox is orange.'], ['pink', '粉紅色', 'I like pink.'], ['black', '黑色', 'The cat is black.'], ['white', '白色', 'The snow is white.']] },
   { id: 'numbers', en: 'Numbers', zh: '數字', color: '#4fc3a1', words: [
@@ -16,16 +16,16 @@ const THEMES = [
   { id: 'family', en: 'Family', zh: '家人', color: '#f78fb3', words: [
     ['mom', '媽媽', 'I love my mom.'], ['dad', '爸爸', 'I love my dad.'], ['sister', '姊妹', 'She is my sister.'], ['brother', '兄弟', 'He is my brother.'],
     ['baby', '寶寶', 'The baby is small.'], ['grandma', '奶奶、外婆', 'I love my grandma.'], ['grandpa', '爺爺、外公', 'I love my grandpa.']] },
-  { id: 'body', en: 'My body', zh: '身體', color: '#ffb8a0', words: [
+  { id: 'body', en: 'My body', zh: '身體', color: '#ffad8f', words: [
     ['eye', '眼睛', 'Close one eye.'], ['ear', '耳朵', 'Touch your ear.'], ['nose', '鼻子', 'Touch your nose.'], ['mouth', '嘴巴', 'Open your mouth.'],
     ['hand', '手', 'Wave your hand.'], ['foot', '腳', 'Stand on one foot.'], ['leg', '腿', 'Touch your leg.'], ['tooth', '牙齒', 'I lost a tooth.']] },
   { id: 'school', en: 'School', zh: '上學', color: '#5fb4f7', words: [
     ['book', '書', 'Open your book.'], ['pencil', '鉛筆', 'This is my pencil.'], ['bag', '書包', 'This is my bag.'], ['pen', '筆', 'I have a pen.'],
-    ['ruler', '尺', 'I have a ruler.'], ['scissors', '剪刀', 'I use scissors.'], ['crayon', '蠟筆', 'I have a red crayon.'], ['school', '學校', 'I go to school.']] },
+    ['ruler', '尺', 'I have a ruler.'], ['scissors', '剪刀', 'I use scissors.'], ['crayon', '蠟筆', 'I have a green crayon.'], ['school', '學校', 'I go to school.']] },
   { id: 'go', en: 'Things that go', zh: '交通工具', color: '#ffd23f', words: [
     ['car', '汽車', 'I ride in a car.'], ['bus', '公車', 'The bus is big.'], ['train', '火車', 'I ride the train.'], ['bike', '腳踏車', 'I ride my bike.'],
     ['plane', '飛機', 'The plane can fly.'], ['boat', '船', 'The boat is on the water.'], ['truck', '卡車', 'The truck is big.'], ['rocket', '火箭', 'The rocket goes up.']] },
-  { id: 'sky', en: 'Sky', zh: '天空', color: '#8fd3ff', words: [
+  { id: 'sky', en: 'Sky', zh: '天空', color: '#7cc8ff', words: [
     ['sun', '太陽', 'The sun is hot.'], ['moon', '月亮', 'I see the moon.'], ['star', '星星', 'I see a star.'], ['cloud', '雲', 'I see a cloud.'],
     ['rain', '雨', 'I hear the rain.'], ['snow', '雪', 'The snow is cold.'], ['wind', '風', 'I feel the wind.'], ['rainbow', '彩虹', 'I see a rainbow.']] }
 ];

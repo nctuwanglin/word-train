@@ -3,18 +3,13 @@ const $ = id => document.getElementById(id), rnd = n => Math.floor(Math.random()
 const shuffle = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = rnd(i--); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const LEFT = ic('M15 5l-7 7 7 7'), RIGHT = ic('M9 5l7 7-7 7'), CLOSE = ic('M6 6l12 12M18 6L6 18'), EAR = ic('M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6'), AGAIN = ic('M5 12a7 7 0 1 0 2-5L4 10M4 4v6h6');
-const HEX = { red: '#e5383b', blue: '#2f7de1', yellow: '#ffd21f', green: '#3fae49', orange: '#ff8c1a', pink: '#ff8fc0', black: '#22252e', white: '#ffffff' };
 const NUM = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
-const svg = b => `<svg class="pic" viewBox="0 0 32 32" aria-hidden="true">${b}</svg>`;
+const img = (n, more = '') => `<img class="pic" src="img/${n}.webp" alt="" draggable="false"${more}>`;
 function pic(w) {
-  if (HEX[w]) return svg(`<path d="M16 2c5-1 6 4 9 5s6 4 4 8 1 7-3 10-6 1-9 4-8 1-9-3-6-4-5-9 1-6 4-8 4-6 9-7z" fill="${HEX[w]}" stroke="#1d2a44" stroke-width=".8"/>`);
-  const n = NUM.indexOf(w) + 1;
-  if (n) { // n 顆球，排成兩欄
-    const cols = n < 4 ? n : Math.ceil(n / 2), rows = n < 4 ? 1 : 2, r = Math.min(4.6, 13 / cols); let s = '';
-    for (let i = 0; i < n; i++) s += `<circle cx="${16 + (i % cols - (cols - 1) / 2) * (r * 2 + .8)}" cy="${16 + (Math.floor(i / cols) - (rows - 1) / 2) * 11}" r="${r}" fill="#e5383b" stroke="#1d2a44" stroke-width=".6"/>`;
-    return svg(s);
-  }
-  return svg(PIC[w]);
+  const n = NUM.indexOf(w) + 1; if (!n) return img(w);
+  const cols = n < 4 ? n : Math.ceil(n / 2), z = Math.min(14, 30 / cols); let s = ''; // n 顆草莓
+  for (let i = 0; i < n; i++) s += `<image href="img/strawberry.webp" x="${16 + (i % cols - cols / 2) * z}" y="${n < 4 ? 16 - z / 2 : i < cols ? 15.5 - z : 16.5}" width="${z}" height="${z}"/>`;
+  return `<svg class="pic" viewBox="0 0 32 32" aria-hidden="true">${s}</svg>`;
 }
 const ALL = THEMES.flatMap(t => t.words), INFO = Object.fromEntries(ALL.map(w => [w[0], w])), HOME = Object.fromEntries(THEMES.flatMap(t => t.words.map(w => [w[0], t])));
 
@@ -85,20 +80,14 @@ function chime(notes) {
 const YES = [523, 659, 784], NO = [260], WIN = [523, 659, 784, 1047, 784, 1047];
 
 /* ---------- 首頁 ---------- */
-const stars = n => `<span class="stars" aria-label="${n} 顆星">${svg(PIC.star).repeat(Math.min(n, 5))}${n > 5 ? `×${n}` : ''}</span>`;
-const LOCO = `<svg viewBox="0 0 330 270" aria-hidden="true"><g fill="#fff" opacity=".9"><circle cx="66" cy="42" r="19"/><circle cx="98" cy="25" r="24"/><circle cx="136" cy="18" r="15"/></g>
-<path d="M52 72h52l-9 22v34H61V94z" fill="#38405a"/><rect x="28" y="120" width="180" height="96" rx="42" fill="#e5383b"/><path d="M28 176h180v40H70q-42 0-42-40z" fill="#b9272d"/><rect x="60" y="130" width="120" height="12" rx="6" fill="#ff8280"/>
-<rect x="186" y="62" width="128" height="154" rx="14" fill="#e5383b"/><path d="M172 46h156q0 26-20 26H192q-20 0-20-26z" fill="#ffd23f"/><rect x="204" y="86" width="92" height="76" rx="12" fill="#d6f4ff"/>
-<svg x="210" y="88" width="80" height="74" viewBox="0 0 32 32">${PIC.fox}</svg><rect x="204" y="158" width="92" height="58" fill="#b9272d"/><text x="250" y="188" font-size="32" font-weight="700" text-anchor="middle" fill="#fff" font-family="Andika,sans-serif">Go!</text>
-<path d="M10 236l22-46h30v46z" fill="#ffd23f"/><rect x="40" y="208" width="280" height="16" rx="8" fill="#38405a"/><circle cx="26" cy="152" r="11" fill="#ffe36b"/>
-${[[88, 24], [146, 24], [258, 36]].map(([x, r]) => `<circle cx="${x}" cy="${264 - r}" r="${r}" fill="#38405a"/><circle cx="${x}" cy="${264 - r}" r="${r * .55}" fill="#ffd23f"/>`).join('')}</svg>`;
+const stars = n => `<span class="stars" aria-label="${n} 顆星">${img('star').repeat(Math.min(n, 5))}${n > 5 ? `×${n}` : ''}</span>`;
 function home() {
   hush(); $('lesson').hidden = $('parent').hidden = true; $('home').hidden = false;
   const abc = Object.keys(S.letters).length, x = $('train').scrollLeft;
   $('train').innerHTML = `<button class="car loco" data-t="go!" aria-label="Go! 今天的單字任務">${LOCO}</button>` +
-    `<button class="car" data-t="album" style="--c:#ff9ecb"><span class="load">${['rainbow', 'star', 'rocket'].map(pic).join('')}</span><span class="box" style="display:block"><strong>My stickers</strong>貼紙簿<span class="stars">${Object.keys(S.stickers).length} / ${ALL.length}</span></span><span class="wheels"><i></i><i></i></span></button>` +
-    `<button class="car" data-t="abc" style="--c:#ffe36b"><span class="load"><b>A</b><b>B</b><b>C</b></span><span class="box" style="display:block"><strong>Letters</strong>寫字母<span class="stars">${abc ? `${abc} / 52` : ''}</span></span><span class="wheels"><i></i><i></i></span></button>` +
-    THEMES.map(t => `<button class="car" data-t="${t.id}" style="--c:${t.color}"><span class="load">${t.words.slice(0, 3).map(w => pic(w[0])).join('')}</span><span class="box" style="display:block"><strong>${t.en}</strong>${t.zh}${stars(S.trips[t.id] || 0)}</span><span class="wheels"><i></i><i></i></span></button>`).join('');
+    `<button class="car" data-t="album" style="--c:#ff9ecb"><span class="load">${['rainbow', 'star', 'rocket'].map(pic).join('')}</span><span class="box"><span class="name"><strong>My stickers</strong>貼紙簿<span class="stars">${Object.keys(S.stickers).length} / ${ALL.length}</span></span></span><span class="wheels">${WHEEL}${WHEEL}</span></button>` +
+    `<button class="car" data-t="abc" style="--c:#ffe36b"><span class="load"><b style="--x:#ee4444">A</b><b style="--x:#f5a300">B</b><b style="--x:#2f8fe8">C</b></span><span class="box"><span class="name"><strong>Letters</strong>寫字母<span class="stars">${abc ? `${abc} / 52` : ''}</span></span></span><span class="wheels">${WHEEL}${WHEEL}</span></button>` +
+    THEMES.map(t => `<button class="car" data-t="${t.id}" style="--c:${t.color}"><span class="load">${t.words.slice(0, 3).map(w => pic(w[0])).join('')}</span><span class="box"><span class="name"><strong>${t.en}</strong>${t.zh}${stars(S.trips[t.id] || 0)}</span></span><span class="wheels">${WHEEL}${WHEEL}</span></button>`).join('');
   $('train').scrollLeft = x;
 }
 $('train').onclick = e => {
@@ -109,7 +98,10 @@ $('train').onclick = e => {
 };
 const slide = d => $('train').scrollBy({ left: d * innerWidth * .7, behavior: 'smooth' });
 $('prev').innerHTML = LEFT; $('next').innerHTML = RIGHT; $('prev').onclick = () => slide(-1); $('next').onclick = () => slide(1);
-$('trees').innerHTML = [[60, 560], [150, 585], [430, 560], [700, 570], [780, 590], [1050, 555], [1140, 580]].map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M-6 0h12v46H-6z" fill="#7a4b2a"/><circle r="38" cy="-20" fill="#2f8f4e"/><path d="M-38-20a38 38 0 0 0 76 0q-38 26-76 0z" fill="#23703c"/></g>`).join('');
+$('scene').innerHTML = SCENE; $('back').innerHTML = LAND;
+$('petals').innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="left:${i * 9 + 6}%;animation-duration:${9 + i % 5 * 2}s;animation-delay:${-i * 1.7}s"></i>`).join('');
+$('train').onscroll = () => $('train').style.setProperty('--rot', -$('train').scrollLeft * 1.6 + 'deg'); // 滑動時輪子會轉
+setTimeout(() => [...ALL.map(w => w[0]), 'strawberry', 'star', 'fox'].forEach(w => { if (!NUM.includes(w)) new Image().src = `img/${w}.webp`; }), 1200); // 先載好圖片
 
 /* ---------- 一趟旅程：學單字 → 聽音找圖 → 第一個字母 ---------- */
 let run = 0; // 離開課程時 +1，讓還在等待的步驟停下來
@@ -143,12 +135,12 @@ async function mission() {
   S.missions[day()] = 1; save();
   await stickers(r); if (!alive(r)) return;
   progress(1); chime(WIN);
-  $('stage').innerHTML = `<div class="word">Great job!<small>小狐狸幫你蓋章了</small></div>${calendar(true)}<div class="row"><button class="go" id="book">看貼紙簿</button><button class="go" id="done">回到火車</button></div>`;
+  $('stage').innerHTML = `<div class="word cheer">Great job!<small>小狐狸幫你蓋章了</small></div>${calendar(true)}<div class="row"><button class="go" id="book">看貼紙簿</button><button class="go alt" id="done">回到火車</button></div>`;
   $('book').onclick = () => album(0); $('done').onclick = home; confetti(); say('Great job! See you tomorrow!');
 }
 function calendar(pop) {
   const d = new Date(), y = d.getFullYear(), m = d.getMonth(), n = new Date(y, m + 1, 0).getDate(), id = i => `${day().slice(0, 8)}${String(i).padStart(2, '0')}`;
-  return `<div class="cal" aria-label="${m + 1} 月的印章">${[...'日一二三四五六'].map(x => `<b>${x}</b>`).join('')}${'<i></i>'.repeat(new Date(y, m, 1).getDay())}${Array.from({ length: n }, (_, k) => `<span class="${pop && id(k + 1) === day() ? 'now' : ''}">${S.missions[id(k + 1)] ? svg(PIC.fox) : k + 1}</span>`).join('')}</div>`;
+  return `<div class="cal" aria-label="${m + 1} 月的印章">${[...'日一二三四五六'].map(x => `<b>${x}</b>`).join('')}${'<i></i>'.repeat(new Date(y, m, 1).getDay())}${Array.from({ length: n }, (_, k) => `<span class="${pop && id(k + 1) === day() ? 'now' : ''}">${S.missions[id(k + 1)] ? img('fox') : k + 1}</span>`).join('')}</div>`;
 }
 /* 主題車廂：自由練習 */
 async function trip(theme) {
@@ -158,7 +150,7 @@ async function trip(theme) {
   S.trips[theme.id] = (S.trips[theme.id] || 0) + 1; save();
   await stickers(r); if (!alive(r)) return;
   chime(WIN); confetti();
-  $('stage').innerHTML = `<div class="prize">${pic('star')}</div><div class="word">Great job!<small>${theme.zh}車廂得到一顆星星</small></div><div class="row"><button class="go" id="again">${AGAIN}再玩一次</button><button class="go" id="done">回到火車</button></div>`;
+  $('stage').innerHTML = `<div class="prize">${pic('star')}</div><div class="word cheer">Great job!<small>${theme.zh}車廂得到一顆星星</small></div><div class="row"><button class="go" id="again">${AGAIN}再玩一次</button><button class="go alt" id="done">回到火車</button></div>`;
   $('again').onclick = () => trip(theme); $('done').onclick = home;
   say('Great job! You got a star!');
 }
@@ -199,7 +191,7 @@ function album(i) {
 }
 function learn([w, zh, s]) {
   return new Promise(next => {
-    $('stage').innerHTML = `<button class="big" id="pic" aria-label="再聽一次 ${w}">${pic(w)}</button><div class="word">${w}<small>${zh}</small></div><button class="say" id="sen">${EAR}${s}</button><button class="go" id="nx" aria-label="下一個">Next${RIGHT}</button>`;
+    $('stage').innerHTML = `<div class="duo"><button class="big" id="pic" aria-label="再聽一次 ${w}">${pic(w)}</button><div class="side"><div class="word">${w}<small>${zh}</small></div><button class="say" id="sen">${EAR}${s}</button><button class="go" id="nx" aria-label="下一個">Next${RIGHT}</button></div></div>`;
     $('pic').onclick = () => say(w); $('sen').onclick = () => say(s);
     $('nx').onclick = () => { W(w).s++; count(); save(); hush(); next(); };
     say(`${w}. ${s}`);
@@ -224,20 +216,20 @@ const mates = w => shuffle([w, ...shuffle(HOME[w].words.map(x => x[0]).filter(x 
 const choices = o => `<div class="opts">${o.map((x, k) => `<button class="opt" aria-label="圖片 ${k + 1}">${pic(x)}</button>`).join('')}</div>`;
 function find(w) {
   const opts = mates(w), q = `Find: ${w}.`;
-  $('stage').innerHTML = `<button class="say" id="q">${EAR}Listen!　聽一聽，是哪一個？</button>${choices(opts)}`;
+  $('stage').innerHTML = `<div class="duo"><div class="guide"><button class="say" id="q">${EAR}Listen!　是哪一個？</button>${img('fox')}</div>${choices(opts)}</div>`;
   $('q').onclick = () => say(q); say(q);
   return ask(w, opts, w, `Yes! ${w}!`, o => `That is ${o}. Find: ${w}.`);
 }
 function read(w) { // 只給文字，不先唸出來
   const opts = mates(w);
-  $('stage').innerHTML = `<div class="word">${w}<small>讀一讀，是哪一個？</small></div>${choices(opts)}`;
+  $('stage').innerHTML = `<div class="duo"><div class="word">${w}<small>讀一讀，是哪一個？</small></div>${choices(opts)}</div>`;
   say('Read the word!');
   return ask(w, opts, w, `Yes! ${w}!`, o => `That is ${o}. This word is ${w}.`);
 }
 function spell(w) { // 4 個字母以內拼整個字，較長的補兩格
   const L = [...w], gaps = L.length <= 4 ? L.map((_, i) => i) : shuffle(L.map((_, i) => i)).slice(0, 2).sort((a, b) => a - b);
   const extra = shuffle([...'abcdefghijklmnoprstuvwy'].filter(c => !L.includes(c))).slice(0, 2), tiles = shuffle([...gaps.map(i => L[i]), ...extra]);
-  $('stage').innerHTML = `<button class="big" id="q" style="width:min(60vw,32vh)" aria-label="再聽一次">${pic(w)}</button><div class="slots">${L.map((c, i) => gaps.includes(i) ? `<span data-i="${i}" class="gap"></span>` : `<span>${c}</span>`).join('')}</div><div class="tiles">${tiles.map(c => `<button>${c}</button>`).join('')}</div><div class="say">點字母，把單字拼出來</div>`;
+  $('stage').innerHTML = `<div class="duo"><button class="big sm" id="q" aria-label="再聽一次">${pic(w)}</button><div class="side"><div class="slots">${L.map((c, i) => gaps.includes(i) ? `<span data-i="${i}" class="gap"></span>` : `<span>${c}</span>`).join('')}</div><div class="tiles">${tiles.map(c => `<button>${c}</button>`).join('')}</div><div class="say">點字母，把單字拼出來</div></div></div>`;
   $('q').onclick = () => say(w); say(`Spell ${w}.`);
   const mark = k => document.querySelectorAll('.gap').forEach((g, j) => g.classList.toggle('now', j === k)); mark(0);
   return new Promise(next => {
@@ -254,7 +246,7 @@ function spell(w) { // 4 個字母以內拼整個字，較長的補兩格
 }
 function first(w) {
   const a = w[0].toUpperCase(), opts = shuffle([a, ...shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(x => x !== a && !(a === 'C' && x === 'K') && !(a === 'K' && x === 'C'))).slice(0, 2)]), q = `${w}. What letter does ${w} start with?`;
-  $('stage').innerHTML = `<button class="big" id="q" style="width:min(60vw,36vh)" aria-label="再聽一次">${pic(w)}</button><div class="word"><span id="bl">_</span>${w.slice(1)}<small>第一個字母是什麼？</small></div><div class="opts abc">${opts.map(o => `<button class="opt">${o}${o.toLowerCase()}</button>`).join('')}</div>`;
+  $('stage').innerHTML = `<div class="duo"><button class="big sm" id="q" aria-label="再聽一次">${pic(w)}</button><div class="side"><div class="word"><span id="bl">_</span>${w.slice(1)}<small>第一個字母是什麼？</small></div><div class="opts abc">${opts.map(o => `<button class="opt">${o}${o.toLowerCase()}</button>`).join('')}</div></div></div>`;
   $('q').onclick = () => say(q); say(q);
   return ask(w, opts, a, `Yes! ${a} is for ${w}!`, o => `That is ${o}. Try again!`, false);
 }
@@ -273,8 +265,8 @@ function trace(c) {
   const line = `${up ? 'Big' : 'Small'} ${c.toUpperCase()}.`;
   $('stage').innerHTML = `<svg id="pad" viewBox="0 0 120 145" role="img" aria-label="描寫字母 ${c}">
     <path class="ln" d="M6 10H114M6 100H114" stroke="#bcd3e6" stroke-width=".8"/><path class="ln" d="M6 50H114" stroke="#bcd3e6" stroke-width=".8" stroke-dasharray="3 3"/>
-    ${T.map(d => `<path class="ln" d="${d}" stroke="#dbe2ec" stroke-width="15"/>`).join('')}${T.map(d => `<path class="ln" d="${d}" stroke="#fff" stroke-width="1.6" stroke-dasharray="1 5"/>`).join('')}
-    <g id="ink"></g><path class="ln" id="arrow" stroke="#e5383b" stroke-width="2.4"/><g id="eng"><circle r="10" fill="#e5383b" stroke="#fff" stroke-width="2"/><svg x="-7" y="-7" width="14" height="14" viewBox="0 0 32 32">${PIC.fox}</svg></g></svg>
+    ${T.map(d => `<path class="ln" d="${d}" stroke="#ead9b8" stroke-width="17"/>`).join('')}${T.map(d => `<path class="ln" d="${d}" stroke="#a9794f" stroke-width="12" stroke-dasharray="2 6" style="stroke-linecap:butt"/>`).join('')}
+    <g id="ink"></g><path class="ln" id="arrow" stroke="#e5383b" stroke-width="2.4"/><g id="eng"><circle r="10" fill="#e5383b" stroke="#fff" stroke-width="2"/><image href="img/fox.webp" x="-8" y="-8.5" width="16" height="16"/></g></svg>
     <div class="row"><button class="round" id="pl" aria-label="上一個字母">${LEFT}</button><button class="round" id="re" aria-label="重寫">${AGAIN}</button><button class="round" id="hear" aria-label="聽字母">${EAR}</button><button class="round" id="nl" aria-label="下一個字母">${RIGHT}</button></div><div class="say" id="msg">拖著小狐狸，沿著軌道走</div>`;
   $('pl').onclick = () => trace(AZ[(i + 51) % 52]); $('nl').onclick = () => trace(AZ[(i + 1) % 52]); $('re').onclick = () => trace(c); $('hear').onclick = () => say(line);
   say(line);
@@ -311,7 +303,7 @@ function stats() {
   $('kpi').innerHTML = [[k, `學會了，共 ${ALL.length} 個`], [ws.filter(w => !isNew(w) && !known(w)).length, '正在學'], [ws.filter(isDue).length, '今天要複習']].map(([n, l]) => `<div><b>${n}</b>${l}</div>`).join('');
   const weak = ALL.filter(w => S.words[w[0]]?.w && !known(w[0])).sort((a, b) => S.words[b[0]].w - S.words[a[0]].w).slice(0, 12);
   $('weak').innerHTML = weak.map(w => `<button data-w="${w[0]}">${w[0]}　${w[1]}</button>`).join('') || '目前沒有。玩過之後，常錯的單字會出現在這裡，點一下可以聽發音。';
-  $('bars').innerHTML = THEMES.map(t => { const n = t.words.filter(w => known(w[0])).length; return `<div class="bar"><span>${t.zh}</span><div><i style="width:${n / t.words.length * 100}%"></i></div><span>${n} / ${t.words.length}</span></div>`; }).join('') + '<p>同一個字在三個不同的複習日都答對，就算學會並得到貼紙，最快第 4 天。之後隔 4、7、14 天再複習；答錯會退一級，隔天再練，貼紙不會收回。</p>';
+  $('bars').innerHTML = THEMES.map(t => { const n = t.words.filter(w => known(w[0])).length; return `<div class="bar" style="--k:${t.color}"><span>${t.zh}</span><div><i style="width:${n / t.words.length * 100}%"></i></div><span>${n} / ${t.words.length}</span></div>`; }).join('') + '<p>同一個字在三個不同的複習日都答對，就算學會並得到貼紙，最快第 4 天。之後隔 4、7、14 天再複習；答錯會退一級，隔天再練，貼紙不會收回。</p>';
   const chips = (id, key, list) => $(id).innerHTML = list.map(([v, l]) => `<button data-k="${key}" data-v="${v}" aria-pressed="${P[key] === v}">${l}</button>`).join('');
   chips('setN', 'fresh', [[2, '2 個'], [3, '3 個'], [5, '5 個']]); chips('setR', 'rate', [[.7, '慢'], [.85, '適中'], [1, '一般']]);
 }
