@@ -87,6 +87,11 @@ const cloudPuff = (k, x, y, z, s, kind = 'matte') => [[0, 0, 0, 1], [-1, -.16, .
 const LANDMARK = {
   album(k) { house(k, 3.6, 2.3, '#ffe3ef', '#ff6fa8'); for (let i = 0; i < 7; i++) k.add(cyl(.27, .27, .95, 12), i % 2 ? '#fff' : '#ff5b8f', [-1.62 + i * .54, 1.85, 1.85], [1.1, 0, 0]); k.add(starGeo(.95), GOLD, [0, 5.05, .3], [0, 0, 0], 1, 'gold', .9); },
   abc(k) { glyph(k, 'A', '#f0464b', -1.95, .35, 0, 2.6); glyph(k, 'B', '#ffb21f', .1, .35, -.2, 3.2); glyph(k, 'C', '#3a97ee', 2.1, .35, 0, 2.6); },
+  book(k) { // 兩本疊起來的書，上面立著一本打開的書
+    for (const [y, c, w, a] of [[.2, '#ee5a5a', 5, .1], [1.05, '#ffc02e', 4.5, -.12]]) k.at(0, y, 0, a, 1, () => k.add(box(w, .15, 3.1, .07), c, [0, .08, 0]).add(box(w - .25, .56, 2.85, .06), '#fffaf0', [.05, .42, 0], [0, 0, 0], 1, 'matte', .85).add(box(w, .15, 3.1, .07), c, [0, .76, 0]).add(box(.18, .8, 3.1, .08), c, [-w / 2 + .06, .42, 0]));
+    for (const s of [-1, 1]) k.at(s * 1.1, 1.9, .1, -s * .32, 1, () => { k.add(box(2.35, 2.95, .16, .07), '#2f7fe0', [0, 1.48, -.16]).add(box(2.15, 2.75, .26, .08), '#fffdf5', [0, 1.5, 0], [0, 0, 0], 1, 'matte', .92); for (let i = 0; i < 3; i++) k.add(box(1.4 - i % 2 * .35, .15, .07, .03), '#a9b6dc', [-i % 2 * .17, .95 - i * .3, .14]); });
+    glyph(k, 'A', '#f0464b', -1.12, 3, .42, 1.25, .16); k.at(1.14, 3.65, .3, -.32, 1, () => k.add(starGeo(.55, .1), GOLD, [0, 0, 0], [0, 0, 0], 1, 'gold', .9));
+  },
   animals(k) { k.at(-1.1, .1, -.5, .25, 1.12, () => bear(k)); k.add(cyl(1.55, 1.65, .16), '#e9d3a2', [1.75, .12, .9]).add(cyl(1.32, 1.32, .1), '#54c6f2', [1.75, .19, .9], [0, 0, 0], 1, 'toy', 1); k.at(1.75, .1, .9, -.6, .85, () => duck(k)); },
   food(k) {
     k.add(cyl(2.75, 2.9, .22, 40), '#fff', [0, .2, 0]).add(cyl(2.3, 2.3, .85, 40), '#f7c983', [0, .72, 0]).add(cyl(2.36, 2.36, .3, 40), '#fff6f2', [0, 1.25, 0]).add(cyl(2.3, 2.3, .85, 40), '#f7c983', [0, 1.8, 0]).add(cyl(2.42, 2.36, .55, 40), '#ffb3cb', [0, 2.4, 0]);
@@ -107,7 +112,7 @@ const LANDMARK = {
   },
   sky(k) { ['#f24b4b', '#ff9a3d', '#ffd940', '#4fc66a', '#3f9bf2', '#9468ea'].forEach((c, i) => k.add(ring(3.05 - i * .31, .17, PI, 40), c, [0, .5, 0], [0, 0, 0], 1, 'toy', .95)); cloudPuff(k, -2.3, .75, .15, .85); cloudPuff(k, 2.3, .75, .15, .85); k.add(starGeo(.6, .2), GOLD, [0, 4.4, 0], [0, 0, 0], 1, 'gold', .9); }
 };
-const STOPS = ['album', 'abc', ...THEMES.map(t => t.id)], COLOR = { album: '#ff9ecb', abc: '#ffe36b', ...Object.fromEntries(THEMES.map(t => [t.id, t.color])) };
+const STOPS = ['album', 'abc', 'book', ...THEMES.map(t => t.id)], COLOR = { album: '#ff9ecb', abc: '#ffe36b', book: UNITS[0].color, ...Object.fromEntries(THEMES.map(t => [t.id, t.color])) };
 const angle = id => STOPS.indexOf(id) * TAU / STOPS.length;
 
 /* ---------- 島 ---------- */
@@ -136,13 +141,13 @@ function buildIsland(scene) {
     for (const s of [-1, 1]) k.add(cyl(.06, .09, 2, 10), NAVY, [s * 3.55, 1, 3.1]).add(SPH, '#fff3c4', [s * 3.55, 2.15, 3.1], [0, 0, 0], .27, 'glow').add(cyl(.02, .3, .18, 14), NAVY, [s * 3.55, 2.42, 3.1]);
   });
   // 山腳小村
-  for (let i = 0; i < 11; i++) { const a = (i + .5) * TAU / 11, r = 12.6 + (i % 3) * .5; if (i % 2) k.at(sin(a) * r, 0, cos(a) * r, a, .62 + i % 3 * .08, () => house(k, 2.4, 1.7, ['#fff7ea', '#ffe9d6', '#eaf4ff'][i % 3], ['#ff7461', '#4f9fe8', '#ffb43d'][i % 3])); }
+  for (let i = 0; i < STOPS.length; i++) { const a = (i + .5) * TAU / STOPS.length, r = 12.6 + (i % 3) * .5; if (i % 2) k.at(sin(a) * r, 0, cos(a) * r, a, .62 + i % 3 * .08, () => house(k, 2.4, 1.7, ['#fff7ea', '#ffe9d6', '#eaf4ff'][i % 3], ['#ff7461', '#4f9fe8', '#ffb43d'][i % 3])); }
   const g = k.group(); scene.add(g);
   // 樹：同一個模型重複擺放
   const tree = (leaf, twist) => { const t = new Kit(); t.add(cyl(.13, .22, 1.5, 10), twist ? '#7d4d46' : '#93603c', [0, .75, 0], [0, 0, 0], 1, 'matte'); (twist ? [[0, 2.3, 0, .82], [-.72, 1.95, .1, .6], [.72, 2, -.1, .62], [.1, 1.95, .62, .58], [-.1, 2.05, -.6, .58]] : [[0, 1.9, 0, .85], [.1, 2.65, 0, .64], [-.38, 1.65, .3, .55], [.42, 1.7, .22, .52]]).forEach(([x, y, z, r], i) => t.add(BALL, leaf[i % leaf.length], [x, y, z], [0, 0, 0], r, 'matte', .72)); return t.build('matte'); };
   const place = (geo, spots, cast = true) => { const m = new T.InstancedMesh(geo, MAT.matte, spots.length), o = new T.Object3D(); spots.forEach(([a, r, s, y = 0], i) => { o.position.set(sin(a) * r, y, cos(a) * r); o.rotation.y = a * 5; o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; };
-  const gap = i => (i + .5) * TAU / 11, sak = [], grn = [], fl = [], bush = [];
-  for (let i = 0; i < 11; i++) { sak.push([gap(i) - .06, 17.6, rand(1.05, 1.3)], [gap(i) + .07, 15, rand(.85, 1.1)]); grn.push([gap(i) + .1, 18.6, rand(.6, .78)], [gap(i) - .13, 13.9, rand(.9, 1.15)], [gap(i) + .24, 12.1, rand(.7, .95)], [gap(i) - .28, 11.6, rand(.7, .9)]); if (i % 2 === 0) sak.push([gap(i), 12.4, 1.15]); }
+  const gap = i => (i + .5) * TAU / STOPS.length, sak = [], grn = [], fl = [], bush = [];
+  for (let i = 0; i < STOPS.length; i++) { sak.push([gap(i) - .06, 17.6, rand(1.05, 1.3)], [gap(i) + .07, 15, rand(.85, 1.1)]); grn.push([gap(i) + .1, 18.6, rand(.6, .78)], [gap(i) - .13, 13.9, rand(.9, 1.15)], [gap(i) + .24, 12.1, rand(.7, .95)], [gap(i) - .28, 11.6, rand(.7, .9)]); if (i % 2 === 0) sak.push([gap(i), 12.4, 1.15]); }
   for (let i = 0; i < 170; i++) { const a = rand(0, TAU), out = i % 3; fl.push([a, out ? rand(23.8, 26.4) : rand(19.6, 20.4), rand(.75, 1.2)]); }
   for (let i = 0; i < 26; i++) bush.push([i * TAU / 26 + rand(-.05, .05), rand(25.2, 26.3), rand(.4, .7)]);
   place(tree(['#ffb7d2', '#ffa3c6', '#ffc9de'], 1), sak); place(tree(['#5cc653', '#79d65c', '#4db54f']), grn);
