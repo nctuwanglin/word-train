@@ -30,6 +30,18 @@ const THEMES = [
     ['rain', '雨', 'I hear the rain.'], ['snow', '雪', 'The snow is cold.'], ['wind', '風', 'I feel the wind.'], ['rainbow', '彩虹', 'I see a rainbow.']] }
 ];
 
+// 課本單元，順序就是課本順序。id 會存在學習紀錄裡，不要改；no 是單元編號。
+// 和上面主題重複的字（例如 pencil）共用同一份學習紀錄，中文與例句以主題的為準。
+const UNITS = [
+  { id: 'lg1u1', no: 1, en: 'Unit 1', zh: '教室用品', color: '#5fc9a0', words: [
+    ['pencil', '鉛筆', 'This is my pencil.'], ['pen', '筆', 'I have a pen.'], ['bag', '書包', 'This is my bag.'], ['book', '書', 'Open your book.'],
+    ['desk', '書桌', 'My book is on the desk.'], ['chair', '椅子', 'Sit on the chair.'], ['ruler', '尺', 'I have a ruler.'], ['eraser', '橡皮擦', 'I have an eraser.'],
+    ['map', '地圖', 'Look at the map.'], ['marker', '麥克筆', 'I have a purple marker.'], ['globe', '地球儀', 'The globe is round.'], ['table', '桌子', 'The table is round.'],
+    ['board', '黑板', 'Look at the board.'], ['wastebasket', '垃圾桶', 'Put it in the wastebasket.'], ['poster', '海報', 'I like this poster.'], ['crayon', '蠟筆', 'I have a green crayon.']] }
+];
+// 圖片容易搞混的字，不會同時出現在一題的選項裡。
+const ALIKE = [['desk', 'table']];
+
 // 字母筆順，畫在 120 x 145 的格子裡（大寫 10–100，小寫 x 高 50–100）。陣列順序 = 筆畫順序。
 const C = 'M84 58A26 25 0 1 0 84 92', B = 'M36 62A26 25 0 1 1 36 88';
 const STROKES = {
