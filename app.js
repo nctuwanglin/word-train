@@ -5,15 +5,19 @@ const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const LEFT = ic('M15 5l-7 7 7 7'), RIGHT = ic('M9 5l7 7-7 7'), CLOSE = ic('M6 6l12 12M18 6L6 18'), EAR = ic('M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6'), AGAIN = ic('M5 12a7 7 0 1 0 2-5L4 10M4 4v6h6');
 const NUM = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 const img = (n, more = '') => `<img class="pic" src="img/${n}.webp" alt="" draggable="false"${more}>`;
+const tx = w => w.split('#')[0], file = w => INFO[w]?.[3] || w.replace(/[ #]/g, '-'); // tx：顯示和唸出來的字；file：圖片檔名
 function pic(w) {
-  const n = NUM.indexOf(w) + 1; if (!n) return img(w);
+  const n = NUM.indexOf(w) + 1; if (!n) return img(file(w));
   const cols = n < 4 ? n : Math.ceil(n / 2), z = Math.min(14, 30 / cols); let s = ''; // n 顆草莓
   for (let i = 0; i < n; i++) s += `<image href="img/strawberry.webp" x="${16 + (i % cols - cols / 2) * z}" y="${n < 4 ? 16 - z / 2 : i < cols ? 15.5 - z : 16.5}" width="${z}" height="${z}"/>`;
   return `<svg class="pic" viewBox="0 0 32 32" aria-hidden="true">${s}</svg>`;
 }
 /* 一個字可以同時在主題和課本單元裡：紀錄只有一份，以先出現的（主題）為準 */
 const GROUPS = [...THEMES, ...UNITS], INFO = {}, HOME = {};
-for (const g of GROUPS) for (const w of g.words) if (!INFO[w[0]]) { INFO[w[0]] = w; HOME[w[0]] = g; }
+for (const g of GROUPS) {
+  if (g.sets) { g.words = g.sets.flat().map(w => typeof w === 'string' ? w : w[0]); g.sets.flat().forEach(w => { if (typeof w !== 'string') INFO[w[0]] ||= w; }); g.sets = g.sets.map(s => s.map(w => typeof w === 'string' ? w : w[0])); g.words = g.words.map(w => INFO[w]); }
+  for (const w of g.words) { INFO[w[0]] ||= w; HOME[w[0]] ||= g; }
+}
 const ALL = Object.values(INFO), stop = g => UNITS.includes(g) ? 'book' : g.id; // 課本單元共用一個車站
 
 /* ---------- 紀錄 ----------
@@ -89,7 +93,7 @@ let W3 = null, leave = 0;
 const body = document.body.classList, want3 = document.documentElement.hasAttribute('data-world'), in3 = () => !!W3 && !P.flat;
 async function load3() {
   if (!want3 || W3 || P.flat) return; body.add('loading3'); const cover = setTimeout(() => body.remove('loading3'), 12000);
-  try { await import('./world.js?v=6'); W3 = window.world; W3.onpick = depart; W3.onfail = () => { P.flat = 1; body.remove('is3d', 'ride', 'driving'); run && !$('lesson').hidden || home(); }; }
+  try { await import('./world.js?v=7'); W3 = window.world; W3.onpick = depart; W3.onfail = () => { P.flat = 1; body.remove('is3d', 'ride', 'driving'); run && !$('lesson').hidden || home(); }; }
   catch (e) { console.warn('3D 無法使用，改用 2D 版', e); }
   clearTimeout(cover); if (!$('home').hidden) home(); body.remove('loading3');
 }
@@ -134,7 +138,7 @@ $('prev').innerHTML = LEFT; $('next').innerHTML = RIGHT; $('prev').onclick = () 
 $('scene').innerHTML = SCENE; $('back').innerHTML = LAND;
 $('petals').innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="left:${i * 9 + 6}%;animation-duration:${9 + i % 5 * 2}s;animation-delay:${-i * 1.7}s"></i>`).join('');
 $('train').onscroll = () => $('train').style.setProperty('--rot', -$('train').scrollLeft * 1.6 + 'deg'); // 滑動時輪子會轉
-setTimeout(() => [...ALL.map(w => w[0]), 'strawberry', 'star'].forEach(w => { if (!NUM.includes(w)) new Image().src = `img/${w}.webp`; }), 1200); // 先載好圖片
+setTimeout(() => [...ALL.map(w => w[0]), 'strawberry', 'star'].forEach(w => { if (!NUM.includes(w)) new Image().src = `img/${file(w)}.webp`; }), 1200); // 先載好圖片
 
 /* ---------- 一趟旅程：學單字 → 聽音找圖 → 第一個字母 ---------- */
 let run = 0; // 離開課程時 +1，讓還在等待的步驟停下來
@@ -205,14 +209,14 @@ async function stickers(r) { // 學會（3 級以上）但還沒貼的字
 }
 function stick(w) {
   return new Promise(next => {
-    $('stage').innerHTML = `<div class="word">${w}<small>你學會這個字了！把貼紙貼上去</small></div><div class="paste"><div class="slot shadow" id="slot">${pic(w)}</div><button class="slot stk" id="stk" aria-label="貼上 ${w} 貼紙">${pic(w)}</button></div>`;
-    say(`You know ${w}! Put the sticker on.`);
+    $('stage').innerHTML = `<div class="word${long(w)}">${tx(w)}<small>你學會這個字了！把貼紙貼上去</small></div><div class="paste"><div class="slot shadow" id="slot">${pic(w)}</div><button class="slot stk" id="stk" aria-label="貼上 ${tx(w)} 貼紙">${pic(w)}</button></div>`;
+    say(`You know ${tx(w)}! Put the sticker on.`);
     const b = $('stk'), slot = $('slot'); let from = null, x = 0, y = 0, done = false;
     const gap = () => { const p = b.getBoundingClientRect(), q = slot.getBoundingClientRect(); return [q.left - p.left, q.top - p.top, q.width]; };
     const put = () => { b.style.transform = `translate(${x}px,${y}px)`; };
     const drop = async () => {
       if (done) return; done = true; const [dx, dy] = gap(); x += dx; y += dy; b.style.transition = 'transform .25s'; put();
-      S.stickers[w] = 1; save(); chime(WIN); confetti(); await Promise.all([wait(1800), Promise.race([say(`${w}!`), wait(4000)])]); next();
+      S.stickers[w] = 1; save(); chime(WIN); confetti(); await Promise.all([wait(1800), Promise.race([say(`${tx(w)}!`), wait(4000)])]); next();
     };
     b.onpointerdown = e => { if (done) return; from = [e.clientX - x, e.clientY - y, e.clientX, e.clientY]; b.setPointerCapture(e.pointerId); };
     b.onpointermove = e => { if (from && !done) { x = e.clientX - from[0]; y = e.clientY - from[1]; put(); } };
@@ -224,25 +228,25 @@ function stick(w) {
 function album(i) {
   const n = GROUPS.length + 1, t = GROUPS[i]; open(t ? t.color : '#ffd23f'); $('rail').style.visibility = 'hidden';
   $('stage').innerHTML = `<div class="row"><button class="round" id="ap" aria-label="上一頁">${LEFT}</button><div class="word page">${t ? t.en : 'My stamps'}<small>${t ? `${t.zh}　${t.words.filter(w => S.stickers[w[0]]).length} / ${t.words.length}` : '每天的印章'}</small></div><button class="round" id="an" aria-label="下一頁">${RIGHT}</button></div>` +
-    (t ? `<div class="album${t.words.length > 8 ? ' many' : ''}">${t.words.map(([w]) => { const got = S.stickers[w]; return `<button data-w="${w}" class="${got ? 'got' : 'g' + Math.min(2, lv(w))}" aria-label="${w}${got ? '' : '，還沒得到'}">${pic(w)}<b>${w}</b></button>`; }).join('')}</div>` : calendar());
+    (t ? `<div class="album${t.words.length > 8 ? ' many' : ''}">${t.words.map(([w]) => { const got = S.stickers[w]; return `<button data-w="${w}" class="${got ? 'got' : 'g' + Math.min(2, lv(w))}" aria-label="${tx(w)}${got ? '' : '，還沒得到'}">${pic(w)}<b>${tx(w)}</b></button>`; }).join('')}</div>` : calendar());
   $('ap').onclick = () => album((i + n - 1) % n); $('an').onclick = () => album((i + 1) % n);
-  document.querySelectorAll('.album button').forEach(b => b.onclick = () => { const w = b.dataset.w; b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); say(S.stickers[w] ? `${w}. ${INFO[w][2]}` : w); });
+  document.querySelectorAll('.album button').forEach(b => b.onclick = () => { const w = b.dataset.w; b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); say(S.stickers[w] ? `${tx(w)}. ${INFO[w][2]}` : tx(w)); });
 }
 /* 課本單元：先看看、點一點聽發音，再開始練習 */
 function unit(i) {
   const n = UNITS.length, u = UNITS[i], more = n > 1; open(u.color); $('rail').style.visibility = 'hidden';
   $('stage').innerHTML = `<div class="row">${more ? `<button class="round" id="up" aria-label="上一課">${LEFT}</button>` : ''}<div class="word page">${u.en}<small>${u.zh}</small></div>${more ? `<button class="round" id="un" aria-label="下一課">${RIGHT}</button>` : ''}<button class="go" id="ugo" aria-label="開始練習 ${u.en}">GO!${RIGHT}</button></div>
-    <div class="album many">${u.words.map(([w]) => `<button class="got" data-w="${w}">${pic(w)}<b>${w}</b></button>`).join('')}</div>`;
+    <div class="album many">${u.words.map(([w]) => `<button class="got" data-w="${w}">${pic(w)}<b>${tx(w)}</b></button>`).join('')}</div>`;
   if (more) { $('up').onclick = () => unit((i + n - 1) % n); $('un').onclick = () => unit((i + 1) % n); }
   $('ugo').onclick = () => trip(u);
-  document.querySelectorAll('.album button').forEach(b => b.onclick = () => { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); say(b.dataset.w); });
+  document.querySelectorAll('.album button').forEach(b => b.onclick = () => { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); say(tx(b.dataset.w)); });
 }
 function learn([w, zh, s]) {
   return new Promise(next => {
-    $('stage').innerHTML = `<div class="duo"><button class="big" id="pic" aria-label="再聽一次 ${w}">${pic(w)}</button><div class="side"><div class="word${long(w)}">${w}<small>${zh}</small></div><button class="say" id="sen">${EAR}${s}</button><button class="go" id="nx" aria-label="下一個">Next${RIGHT}</button></div></div>`;
-    $('pic').onclick = () => say(w); $('sen').onclick = () => say(s);
+    $('stage').innerHTML = `<div class="duo"><button class="big" id="pic" aria-label="再聽一次 ${tx(w)}">${pic(w)}</button><div class="side"><div class="word${long(w)}">${tx(w)}<small>${zh}</small></div><button class="say" id="sen">${EAR}${s}</button><button class="go" id="nx" aria-label="下一個">Next${RIGHT}</button></div></div>`;
+    $('pic').onclick = () => say(tx(w)); $('sen').onclick = () => say(s);
     $('nx').onclick = () => { W(w).s++; count(); save(); hush(); next(); };
-    say(`${w}. ${s}`);
+    say(`${tx(w)}. ${s}`);
   });
 }
 /* 共用的選擇題：答錯只會變淡，可以一直試到對；只記第一次作答，回傳第一次是否答對 */
@@ -263,28 +267,28 @@ function ask(w, opts, right, yes, wrong, graded = true) {
 const alike = (a, b) => ALIKE.some(g => g.includes(a) && g.includes(b));
 function mates(w) {
   const g = deck?.words.some(x => x[0] === w) ? deck : HOME[w], out = [w];
-  for (const x of shuffle(g.words.map(x => x[0]))) if (out.length < 4 && !out.some(o => o === x || alike(o, x))) out.push(x);
+  for (const x of shuffle(g.sets?.find(s => s.includes(w)) || g.words.map(x => x[0]))) if (out.length < 4 && !out.some(o => o === x || alike(o, x))) out.push(x);
   return shuffle(out);
 }
-const long = w => w.length > 8 ? ' long' : ''; // 長單字縮小，才放得進手機畫面
+const long = w => tx(w).length > 7 ? ' long' : ''; // 長單字縮小，才放得進手機畫面
 const choices = o => `<div class="opts">${o.map((x, k) => `<button class="opt" aria-label="圖片 ${k + 1}">${pic(x)}</button>`).join('')}</div>`;
 function find(w) {
-  const opts = mates(w), q = `Find: ${w}.`;
+  const opts = mates(w), q = `Find: ${tx(w)}.`;
   $('stage').innerHTML = `<div class="duo"><div class="guide"><button class="say" id="q">${EAR}Listen!　是哪一個？</button>${img('rabbit')}</div>${choices(opts)}</div>`;
   $('q').onclick = () => say(q); say(q);
-  return ask(w, opts, w, `Yes! ${w}!`, o => `That is ${o}. Find: ${w}.`);
+  return ask(w, opts, w, `Yes! ${tx(w)}!`, o => `That is ${tx(o)}. Find: ${tx(w)}.`);
 }
 function read(w) { // 只給文字，不先唸出來
   const opts = mates(w);
-  $('stage').innerHTML = `<div class="duo"><div class="word${long(w)}">${w}<small>讀一讀，是哪一個？</small></div>${choices(opts)}</div>`;
+  $('stage').innerHTML = `<div class="duo"><div class="word${long(w)}">${tx(w)}<small>讀一讀，是哪一個？</small></div>${choices(opts)}</div>`;
   say('Read the word!');
-  return ask(w, opts, w, `Yes! ${w}!`, o => `That is ${o}. This word is ${w}.`);
+  return ask(w, opts, w, `Yes! ${tx(w)}!`, o => `That is ${tx(o)}. This word is ${tx(w)}.`);
 }
 function spell(w) { // 4 個字母以內拼整個字，較長的補兩格
-  const L = [...w], gaps = L.length <= 4 ? L.map((_, i) => i) : shuffle(L.map((_, i) => i)).slice(0, 2).sort((a, b) => a - b);
-  const extra = shuffle([...'abcdefghijklmnoprstuvwy'].filter(c => !L.includes(c))).slice(0, 2), tiles = shuffle([...gaps.map(i => L[i]), ...extra]);
+  const L = [...tx(w)], at = L.map((_, i) => i).filter(i => /[a-z]/i.test(L[i])), gaps = at.length <= 4 ? at : shuffle(at).slice(0, 2).sort((a, b) => a - b);
+  const up = /^[A-Z]+$/.test(tx(w)), extra = shuffle([...'abcdefghijklmnoprstuvwy'].map(c => up ? c.toUpperCase() : c).filter(c => !L.includes(c))).slice(0, 2), tiles = shuffle([...gaps.map(i => L[i]), ...extra]);
   $('stage').innerHTML = `<div class="duo"><button class="big sm" id="q" aria-label="再聽一次">${pic(w)}</button><div class="side"><div class="slots" style="--n:${L.length}">${L.map((c, i) => gaps.includes(i) ? `<span data-i="${i}" class="gap"></span>` : `<span>${c}</span>`).join('')}</div><div class="tiles">${tiles.map(c => `<button>${c}</button>`).join('')}</div><div class="say">點字母，把單字拼出來</div></div></div>`;
-  $('q').onclick = () => say(w); say(`Spell ${w}.`);
+  $('q').onclick = () => say(tx(w)); say(`Spell ${tx(w)}.`);
   const mark = k => document.querySelectorAll('.gap').forEach((g, j) => g.classList.toggle('now', j === k)); mark(0);
   return new Promise(next => {
     let k = 0, miss = 0;
@@ -294,15 +298,15 @@ function spell(w) { // 4 個字母以內拼整個字，較長的補兩格
       b.disabled = true; document.querySelector(`.gap[data-i="${gaps[k]}"]`).textContent = b.textContent; mark(++k); chime([523 + k * 60]);
       if (k < gaps.length) return;
       const ok = miss < 2; grade(w, ok); chime(YES); document.querySelector('.slots').classList.add('hop'); // 容許手滑一次
-      await Promise.all([wait(1500), Promise.race([say(`Yes! ${w}!`), wait(5000)])]); next(ok);
+      await Promise.all([wait(1500), Promise.race([say(`Yes! ${tx(w)}!`), wait(5000)])]); next(ok);
     });
   });
 }
 function first(w) {
-  const a = w[0].toUpperCase(), opts = shuffle([a, ...shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(x => x !== a && !(a === 'C' && x === 'K') && !(a === 'K' && x === 'C'))).slice(0, 2)]), q = `${w}. What letter does ${w} start with?`;
-  $('stage').innerHTML = `<div class="duo"><button class="big sm" id="q" aria-label="再聽一次">${pic(w)}</button><div class="side"><div class="word${long(w)}"><span id="bl">_</span>${w.slice(1)}<small>第一個字母是什麼？</small></div><div class="opts abc">${opts.map(o => `<button class="opt">${o}${o.toLowerCase()}</button>`).join('')}</div></div></div>`;
+  const a = w[0].toUpperCase(), opts = shuffle([a, ...shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(x => x !== a && !(a === 'C' && x === 'K') && !(a === 'K' && x === 'C'))).slice(0, 2)]), q = `${tx(w)}. What letter does ${tx(w)} start with?`;
+  $('stage').innerHTML = `<div class="duo"><button class="big sm" id="q" aria-label="再聽一次">${pic(w)}</button><div class="side"><div class="word${long(w)}"><span id="bl">_</span>${tx(w).slice(1)}<small>第一個字母是什麼？</small></div><div class="opts abc">${opts.map(o => `<button class="opt">${o}${o.toLowerCase()}</button>`).join('')}</div></div></div>`;
   $('q').onclick = () => say(q); say(q);
-  return ask(w, opts, a, `Yes! ${a} is for ${w}!`, o => `That is ${o}. Try again!`, false);
+  return ask(w, opts, a, `Yes! ${a} is for ${tx(w)}!`, o => `That is ${o}. Try again!`, false);
 }
 
 /* ---------- 寫字母：拖著小火車沿軌道走 ---------- */
@@ -343,8 +347,8 @@ function trace(c) {
     drag = false; k++;
     if (k < T.length) { chime([660]); return start(); }
     $('eng').remove(); $('arrow').remove(); chime(WIN); S.letters[c] = (S.letters[c] || 0) + 1; count(); save();
-    $('msg').innerHTML = word ? `<span style="width:44px">${pic(word[0])}</span>${c} is for ${word[0]}` : `${c}　Great job!`;
-    say(word ? `Great job! ${c.toUpperCase()} is for ${word[0]}.` : 'Great job!');
+    $('msg').innerHTML = word ? `<span style="width:44px">${pic(word[0])}</span>${c} is for ${tx(word[0])}` : `${c}　Great job!`;
+    say(word ? `Great job! ${c.toUpperCase()} is for ${tx(word[0])}.` : 'Great job!');
   };
 }
 
@@ -356,17 +360,17 @@ function stats() {
   const ws = ALL.map(w => w[0]), k = ws.filter(known).length;
   $('kpi').innerHTML = [[k, `學會了，共 ${ALL.length} 個`], [ws.filter(w => !isNew(w) && !known(w)).length, '正在學'], [ws.filter(isDue).length, '今天要複習']].map(([n, l]) => `<div><b>${n}</b>${l}</div>`).join('');
   const weak = ALL.filter(w => S.words[w[0]]?.w && !known(w[0])).sort((a, b) => S.words[b[0]].w - S.words[a[0]].w).slice(0, 12);
-  $('weak').innerHTML = weak.map(w => `<button data-w="${w[0]}">${w[0]}　${w[1]}</button>`).join('') || '目前沒有。玩過之後，常錯的單字會出現在這裡，點一下可以聽發音。';
+  $('weak').innerHTML = weak.map(w => `<button data-w="${w[0]}">${tx(w[0])}　${w[1]}</button>`).join('') || '目前沒有。玩過之後，常錯的單字會出現在這裡，點一下可以聽發音。';
   $('bars').innerHTML = GROUPS.map(t => { const n = t.words.filter(w => known(w[0])).length; return `<div class="bar" style="--k:${t.color}"><span>${UNITS.includes(t) ? `課本 ${t.en}` : t.zh}</span><div><i style="width:${n / t.words.length * 100}%"></i></div><span>${n} / ${t.words.length}</span></div>`; }).join('') + '<p>同一個字在三個不同的複習日都答對，就算學會並得到貼紙，最快第 4 天。之後隔 4、7、14 天再複習；答錯會退一級，隔天再練，貼紙不會收回。</p>';
   const chips = (id, key, list) => $(id).innerHTML = list.map(([v, l]) => `<button data-k="${key}" data-v="${v}" aria-pressed="${P[key] === v}">${l}</button>`).join('');
-  chips('setU', 'unit', [...UNITS.map(u => [u.no, `Let's Go 1 ${u.en}`]), [0, '綜合主題']]);
+  chips('setU', 'unit', [...UNITS.map(u => [u.no, u.en]), [0, '綜合主題']]);
   const u = UNITS.find(u => u.no === P.unit), left = u?.words.filter(w => isNew(w[0])).length;
-  $('unitMsg').textContent = !u ? 'GO! 會從動物、食物等主題依序出新字。' : left ? `GO! 只從 ${u.en} 出新字，還有 ${left} 個沒學過。到期的舊字照常複習。` : `${u.en} 的新字都學過了，GO! 只會複習。想學其他新字，可以改選「綜合主題」。`;
+  $('unitMsg').textContent = !u ? 'GO! 會從動物、食物等主題依序出新字。' : left ? `Unit 是 Let's Go 1 課本。GO! 只從 ${u.en} 出新字，還有 ${left} 個沒學過。到期的舊字照常複習。` : `${u.en} 的新字都學過了，GO! 只會複習。上到下一課時，在這裡改選就會出新字。`;
   chips('setN', 'fresh', [[2, '2 個'], [3, '3 個'], [5, '5 個']]); chips('setR', 'rate', [[.7, '慢'], [.85, '適中'], [1, '一般']]);
   if (want3) chips('setV', 'flat', [[0, '3D 小鎮'], [1, '2D 風景']]);
 }
 $('parent').onclick = e => { const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.w) say(b.dataset.w);
+  if (b.dataset.w) say(tx(b.dataset.w));
   if (b.dataset.k) { P[b.dataset.k] = +b.dataset.v; try { localStorage.setItem(KEY + '-set', JSON.stringify(P)); } catch {} stats(); } };
 $('toParent').onclick = parent; $('closeP').innerHTML = CLOSE; $('closeP').onclick = () => { home(); load3(); };
 home(); load3();
