@@ -31,16 +31,43 @@ const THEMES = [
 ];
 
 // 課本單元，順序就是課本順序。id 會存在學習紀錄裡，不要改；no 是單元編號。
-// 和上面主題重複的字（例如 pencil）共用同一份學習紀錄，中文與例句以主題的為準。
+// sets：課本裡的一組字，練習時的四個選項從同一組挑。上面主題已經有的字只寫英文，共用同一份學習紀錄。
+// 同樣拼法但意思不同的字用 # 區分（例如 orange#fruit），畫面和發音只用 # 前面的部分。
+// 圖片檔名是英文單字，空格和 # 換成 -；第四格可以指定改用哪張圖。
 const UNITS = [
-  { id: 'lg1u1', no: 1, en: 'Unit 1', zh: '教室用品', color: '#5fc9a0', words: [
-    ['pencil', '鉛筆', 'This is my pencil.'], ['pen', '筆', 'I have a pen.'], ['bag', '書包', 'This is my bag.'], ['book', '書', 'Open your book.'],
-    ['desk', '書桌', 'My book is on the desk.'], ['chair', '椅子', 'Sit on the chair.'], ['ruler', '尺', 'I have a ruler.'], ['eraser', '橡皮擦', 'I have an eraser.'],
+  { id: 'lg1u1', no: 1, en: 'Unit 1', zh: '教室用品', color: '#5fc9a0', sets: [[
+    'pencil', 'pen', 'bag', 'book', ['desk', '書桌', 'My book is on the desk.'], ['chair', '椅子', 'Sit on the chair.'], 'ruler', ['eraser', '橡皮擦', 'I have an eraser.'],
     ['map', '地圖', 'Look at the map.'], ['marker', '麥克筆', 'I have a purple marker.'], ['globe', '地球儀', 'The globe is round.'], ['table', '桌子', 'The table is round.'],
-    ['board', '黑板', 'Look at the board.'], ['wastebasket', '垃圾桶', 'Put it in the wastebasket.'], ['poster', '海報', 'I like this poster.'], ['crayon', '蠟筆', 'I have a green crayon.']] }
+    ['board', '黑板', 'Look at the board.'], ['wastebasket', '垃圾桶', 'Put it in the wastebasket.'], ['poster', '海報', 'I like this poster.'], 'crayon']] },
+  { id: 'lg1u2', no: 2, en: 'Unit 2', zh: '顏色和形狀', color: '#b99cf8', sets: [
+    ['yellow', 'blue', 'red', 'green', ['purple', '紫色', 'The grapes are purple.'], 'orange', ['brown', '咖啡色', 'The bear is brown.'], 'pink', 'black', 'white'],
+    [['triangle', '三角形', 'A triangle has three sides.'], ['square', '正方形、方的', 'The box is square.'], ['circle', '圓形', 'Draw a circle.'], 'star', ['diamond', '菱形', 'I see a diamond.'],
+      ['heart', '愛心', 'Draw a heart.'], ['oval', '橢圓形', 'An egg is an oval.'], ['rectangle', '長方形', 'The door is a rectangle.']]] },
+  { id: 'lg1u3', no: 3, en: 'Unit 3', zh: '逛商店', color: '#ffa94d', sets: [
+    ['crayon', 'marker', ['notebook', '筆記本', 'I write in my notebook.'], ['pencil case', '鉛筆盒', 'My pen is in the pencil case.']],
+    [['CD', '光碟', 'I have a CD.'], ['video game', '電動遊戲', 'This is a video game.'], ['cell phone', '手機', 'This is my cell phone.'], ['computer', '電腦', 'I see a computer.']]] },
+  { id: 'lg1u4', no: 4, en: 'Unit 4', zh: '家人', color: '#f78fb3', sets: [
+    [['grandmother', '奶奶、外婆', 'She is my grandmother.', 'grandma'], ['grandfather', '爺爺、外公', 'He is my grandfather.', 'grandpa'], ['mother', '媽媽', 'She is my mother.', 'mom'], ['father', '爸爸', 'He is my father.', 'dad'],
+      'sister', 'brother', ['baby sister', '小妹妹', 'She is my baby sister.'], ['baby brother', '小弟弟', 'He is my baby brother.']],
+    [['tall', '高的', 'He is tall.'], ['short', '矮的', 'He is short.'], ['young', '年輕的', 'She is young.'], ['old', '年老的', 'He is old.'], ['pretty', '漂亮的', 'She is pretty.'], ['handsome', '帥氣的', 'He is handsome.']]] },
+  { id: 'lg1u5', no: 5, en: 'Unit 5', zh: '生日禮物', color: '#ff7b7b', sets: [
+    [['yo-yo', '溜溜球', 'I have a yo-yo.'], ['baseball', '棒球', 'Throw the baseball.'], ['kite', '風箏', 'The kite can fly.'], ['doll', '洋娃娃', 'I love my doll.'], 'car', ['robot', '機器人', 'I have a robot.'],
+      ['bicycle', '腳踏車', 'I ride my bicycle.', 'bike'], ['jump rope', '跳繩', 'This is my jump rope.'], ['puzzle', '拼圖', 'I like puzzles.'], ['bat', '球棒', 'I have a bat and a ball.']],
+    [['big', '大的', 'It is a big box.'], ['little', '小的', 'It is a little box.'], ['new', '新的', 'My shoes are new.'], ['old#thing', '舊的', 'My shoes are old.'],
+      ['long', '長的', 'The pencil is long.'], ['short#thing', '短的', 'The pencil is short.'], ['round', '圓的', 'The ball is round.'], 'square']] },
+  { id: 'lg1u6', no: 6, en: 'Unit 6', zh: '戶外', color: '#7cc8ff', sets: [
+    [['sunny', '晴天的', 'It is sunny.'], ['rainy', '下雨的', 'It is rainy.'], ['windy', '有風的', 'It is windy.'], ['cloudy', '多雲的', 'It is cloudy.'], ['snowy', '下雪的', 'It is snowy.']],
+    [['flower', '花', 'I see a pink flower.', 'tulip'], ['tree', '樹', 'I see a big tree.'], 'cloud', ['puddle', '水窪', 'Jump in the puddle!']],
+    [['in', '在裡面', 'The ball is in the box.'], ['on', '在上面', 'The ball is on the box.'], ['under', '在下面', 'The ball is under the table.'], ['by', '在旁邊', 'The ball is by the box.']]] },
+  { id: 'lg1u7', no: 7, en: 'Unit 7', zh: '食物', color: '#ffd23f', sets: [
+    ['banana', ['soda', '汽水', 'I want a soda.'], ['milkshake', '奶昔', 'I want a milkshake.'], ['cookie', '餅乾', 'I want a cookie.'], ['sandwich', '三明治', 'I want a sandwich.'], ['salad', '沙拉', 'I want a salad.'], 'egg', ['orange#fruit', '柳橙', 'I want an orange.']],
+    [['chicken', '雞肉', 'I want chicken.'], 'fish', ['pizza', '披薩', 'I want pizza.'], 'bread', 'rice', 'milk', 'cake', ['ice cream', '冰淇淋', 'I want ice cream.']]] },
+  { id: 'lg1u8', no: 8, en: 'Unit 8', zh: '動物', color: '#8fcf6b', sets: [
+    ['cat', 'dog', 'bird', 'rabbit', ['frog', '青蛙', 'The frog can jump.']],
+    [['monkey', '猴子', 'I like monkeys.'], 'lion', 'bear', ['giraffe', '長頸鹿', 'The giraffe is tall.'], ['elephant', '大象', 'The elephant is big.']]] }
 ];
 // 圖片容易搞混的字，不會同時出現在一題的選項裡。
-const ALIKE = [['desk', 'table']];
+const ALIKE = [['desk', 'table'], ['short', 'young'], ['square', 'rectangle']];
 
 // 字母筆順，畫在 120 x 145 的格子裡（大寫 10–100，小寫 x 高 50–100）。陣列順序 = 筆畫順序。
 const C = 'M84 58A26 25 0 1 0 84 92', B = 'M36 62A26 25 0 1 1 36 88';

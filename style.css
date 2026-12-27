@@ -77,7 +77,7 @@ button:focus-visible{outline:4px solid var(--n);outline-offset:4px}
 @keyframes arrive{from{transform:scale(.4)}}
 .word{font-size:clamp(50px,10vh,104px);line-height:1.05;font-weight:700;text-align:center}
 .word small{display:block;font-size:clamp(18px,2.8vh,24px);font-weight:400;line-height:1.4;margin-top:.7em}
-.word.long{font-size:clamp(40px,6.6vh,70px)!important}
+.word.long{font-size:min(clamp(40px,6.6vh,70px),9.2vw)!important}
 .cheer{font-family:Fredoka,Andika,sans-serif;color:#fff;-webkit-text-stroke:12px var(--n);paint-order:stroke}.cheer small{font-family:Andika,Huninn,sans-serif;color:var(--n);-webkit-text-stroke:0}
 .say{background:#fff;border-radius:26px;padding:12px 24px;font-size:clamp(19px,3vh,28px);min-height:54px;display:flex;gap:12px;align-items:center;box-shadow:0 5px 0 #22284a26}
 .say svg{width:28px;height:28px;flex:none;color:var(--red)}
@@ -106,7 +106,7 @@ button:focus-visible{outline:4px solid var(--n);outline-offset:4px}
 .page{width:min(52vw,440px);font-size:clamp(28px,5.4vh,50px);font-family:Fredoka,Andika,sans-serif}.page small{font-family:Andika,Huninn,sans-serif;margin-top:.2em}
 .album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:min(100%,940px,116vh);background:#fffdf5;border-radius:36px;padding:22px;box-shadow:0 10px 0 color-mix(in srgb,var(--c),#22284a 38%),0 24px 34px #22284a30}
 .album button{border-radius:26px;border:3px dashed color-mix(in srgb,var(--c),#22284a 12%);padding:10px 8px 6px;text-align:center}.album .pic{width:76%;height:auto;margin:0 auto}
-.album.many{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;width:min(100%,1180px,max(190vh,800px));padding:18px}.album.many button{padding-inline:2px}.album.many b{font-size:clamp(11px,1.5vw,18px)}
+.album.many{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;width:min(100%,1180px,max(190vh,800px));padding:18px}.album.many button{padding-inline:2px}.album.many b{display:block;line-height:1.2}.album.many b{font-size:clamp(11px,1.5vw,18px)}
 .album b{font-size:clamp(16px,2.7vh,25px)}.album .got{border:3px solid #fff;background:linear-gradient(color-mix(in srgb,var(--c),#fff 72%),color-mix(in srgb,var(--c),#fff 40%));box-shadow:0 5px 0 #22284a26}
 .album .got .pic{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)}
 .album .g0 .pic{filter:brightness(0);opacity:.13}.album .g1 .pic{filter:grayscale(1);opacity:.35}.album .g2 .pic{filter:grayscale(.4);opacity:.65}
